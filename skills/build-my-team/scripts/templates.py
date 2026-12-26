@@ -11,7 +11,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from formats import AI_TOOLS, lead_place  # noqa: E402
+from formats import AI_TOOLS  # noqa: E402
 from render import describe_agent, render_team  # noqa: E402
 
 LEAD = {
@@ -42,7 +42,13 @@ For an AI that cannot run the scripts. With Python, never use this page: the scr
 1. Check the plan yourself against "Before you build" in `design-rules.md`.
 2. Make each file below in the project. Fill in every `<place>`, and repeat a line or a table row when there is more than one. Leave out a heading that has nothing under it. Copy all other words as they are: they carry the rules.
 3. **Never write over a file that is already there.** Put the new text beside it as `<file>.new` and tell the person.
-4. Skip `team.json` only if the person will never change the team. Its fields are in `design-rules.md`.
+4. Save the plan too, as `team/<name>/team.json`. Its fields are in `design-rules.md`.
+
+## Changing a team
+
+Change `team/<name>/team.json` first, then make the same change in every page that says it. Change those pages where they are. Did the person write something of their own in a page? Keep their words. Never replace FACTS.md, NOW.md or DECISIONS.md: only add to them. Name the pages that are no longer needed, and delete them only after a yes.
+
+If somebody uses the scripts on this team later, the first build treats every page as changed by hand and puts the new text beside it. Compare the two, and keep one.
 
 These pages are for any AI. For a tool with agents of its own, see the last part.
 """
@@ -60,18 +66,18 @@ def plan_with(*roles: dict) -> dict:
 def page() -> str:
     worker = {**LEAD, "done_when": ["<how anyone can see that it is done>"]}
     team, pair, alone = plan_with(LEAD, MAKER, CHECKER), plan_with(worker, CHECKER), plan_with(worker)
-    lead = lead_place(team, "any")
     parts = [INTRO, "## A team: one lead, makers and a checker\n"]
     for name, text in render_team(team).items():
         if not name.endswith("team.json"):
             parts.append(f"### `{name}`\n\n{fence(text)}")
-    parts.append("## One AI and a checker\n\nThe same files without the maker, and with this lead:\n")
-    parts.append(f"### `{lead}`\n\n{fence(render_team(pair)[lead])}")
-    parts.append("## One AI alone\n\nNo pages in `roles/`, no chart in TEAM.md, and this lead:\n")
-    parts.append(f"### `{lead}`\n\n{fence(render_team(alone)[lead])}")
+    full = render_team(team)
+    for title, roles, smaller in (("One AI and a checker", "only the checker has a page in `roles/`", pair), ("One AI alone", "there are no pages in `roles/`", alone)):
+        parts.append(f"## {title}\n\nThe same files as for a team, but {roles}, and these are different:\n")
+        parts += [f"### `{name}`\n\n{fence(text)}" for name, text in render_team(smaller).items() if text != full[name] and not name.endswith("team.json")]
     parts.append(
         "## Tools with agents of their own\n\nThe page of each role stays the same. It goes to another place, with this above it "
-        "(in Codex, inside the last field).\n"
+        "(in Codex, inside the last field). In START-HERE.md and TEAM.md, write the words to start with that belong to the tool, and in START-HERE.md "
+        "the places of these files. In the lead's page, name the agents, such as `<name>-<maker>`, instead of their pages.\n"
     )
     for key, tool in AI_TOOLS.items():
         if key == "any":

@@ -15,23 +15,23 @@ Many people who use this are not technical. Do the technical steps yourself, and
 
 ## 1. Understand the work
 
-Look at the names of the files in the project folder first, so that you don't ask what they already say. If `team/*/team.json` exists, go to "Changing a team". Is it a home folder, or full of things that have nothing to do with this work? Suggest a new, empty folder, with copies of only what the work needs, and go on there.
+Look at the **names** of the files in the project folder first, so that you don't ask what they already say. **Don't open the person's files yet:** they may be private, and nobody has told you. If `team/*/team.json` exists, go to "Changing a team". Is it a home folder, or full of things that have nothing to do with this work? Suggest a new, empty folder with copies of only what the work needs. If you can't move there yourself, tell the person to open their AI tool in it, and give them one sentence to say there.
 
 Then ask, in one message and in plain words, only what you still need:
 
 1. What should get done, and for whom?
 2. **What is one real job you have now, or did not long ago?** Where is the material for it?
-3. What does good work look like, and what has gone wrong before?
+3. What does good work look like, where does it end up (an email, paper, a website), and what has gone wrong before?
 4. What may only you decide or do? (spending, sending, publishing, deleting, signing)
-5. Is any of the material private, or an original that must never change?
+5. Is any of the material private, or an original that must never change? Say with this question: what I read goes to the company behind this AI, like anything you type here. If you would rather not, we can use a made-up example.
 
 Assume the AI tool you are running in, and say so. Others can be added later.
 
 If the person wants to skip the questions, make sensible choices and say which ones you made. Facts you don't know, such as a date or a country, go into `open_questions`. Never guess them. Put what they do tell you about the work into `facts`, with "from the owner" and the date, so that nobody has to ask again.
 
-Before you open private material, say once: what you read goes to the company behind this AI, like anything typed here. Read only what the job needs. If they would rather not, work with a made-up example.
+When they have answered, open only what the job needs. You will meet private things that nobody mentioned, such as an allergy, a phone number or somebody's illness: treat them as private and name the kind in the plan.
 
-If they use Claude Code and this project isn't new, offer once to look at their past chats, to see what they really ask for. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. After a yes, follow `<skill>/references/learning-from-chats.md`.
+Only if they have worked in this folder with Claude Code before, offer once to look at their past chats, to see what they really ask for. Can't you tell? Leave it out. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. After a yes, follow `<skill>/references/learning-from-chats.md`.
 
 ## 2. Choose the size
 
@@ -57,14 +57,14 @@ Show the plan before you write anything into the project, in this order and on l
 - the size, and why not smaller
 - who does what, and who checks it
 - what only they may decide
-- what stays private, what never changes, and who can go online or run commands
+- what stays private, what never changes, and who may use the internet or run programs on their computer
 - the first job, which is the real one they told you about, and how they will see that it worked
 
-Ask whether to build it. Change it until they say yes. If they already told you to build whatever you think right, show the plan and go on.
+Ask whether to build it, and wait. Change it until they say yes.
 
 ## 4. Build it
 
-Write the plan as `team.json`, in a temporary folder if you can. `design-rules.md` describes the fields. `ai_tools` says which files are made:
+Write the plan as `team.json`, in a temporary folder if you can. Building it puts a copy in `team/<name>/team.json`, and from then on that copy is the plan. `design-rules.md` describes the fields. `ai_tools` says which files are made:
 
 | Value | For | Agents go to |
 |---|---|---|
@@ -92,11 +92,11 @@ If the project is in Git and something in it is private, say that the team's not
 
 A team that has never worked is only a promise. Do the job from the plan in this conversation, on the person's own material:
 
-1. Read the lead's page that you just built, and work by it. New agents are often not found before the next session, so start a general agent with the text of the role's page as its instructions, and with the tools of that role.
+1. Read the lead's page that you just built, and work by it, also where it says to ask questions first. If you can start agents, note that the new ones are often not found before the next session: start a general agent with the text of the role's page as its instructions, and limit its tools to those of the role if you can.
 2. Work on copies when the job changes files that matter.
-3. Have it checked as the pages say. You can't start agents? Then say that nobody independent has checked it, and give the person the exact words for a new conversation that does.
-4. Show the result first. Then ask: "Is this what you wanted? What would you change?"
-5. Put their answer where it belongs: a rule or a role in `team.json` (then check and build again), a fact in FACTS.md, a decision in DECISIONS.md. Write in NOW.md what was done, who checked it, and what comes next.
+3. Have it checked as the pages say. You can't start agents? Then say that nobody independent has checked it, and give the person one short sentence to type in a new chat that does.
+4. Show the result first, in a form they can use as it is: no Markdown marks in a text for an email. Then ask: "Is this what you wanted? What would you change?"
+5. Put their answer where it belongs: a rule, a role or what "done" means in `team/<name>/team.json` (then check and build again), a fact in FACTS.md, a decision in DECISIONS.md. Write in NOW.md what was done, who checked it, and what comes next.
 
 Did the checker find nothing that mattered, or did a role have nothing to do? Say so, and offer to take it out.
 
@@ -112,7 +112,7 @@ Tell the person, in a few lines:
 
 ## Changing a team
 
-Read NOW.md and DECISIONS.md first: they show what goes wrong in practice. Then change `team/<name>/team.json`, check it and build again. The script updates files nobody touched, keeps files somebody changed, and never deletes one. Take a role out as readily as you add one.
+Read NOW.md and DECISIONS.md first: they show what goes wrong in practice. Then change `team/<name>/team.json`, check it and build again. The script updates files nobody touched, keeps files somebody changed, and never deletes one. Tell the person which old pages are "no longer in the plan": an AI tool can still find those, so offer to delete them, and wait for a yes. Without Python, follow the part "Changing a team" in `without-python.md`. Take a role out as readily as you add one.
 
 A team from before version 0.2 has no `why_this_size`, `private` or `originals`: ask, and add them. There, agents that do the work could run commands unless the plan said otherwise. Now they can't: if one needs it, such as a programmer who runs tests, write its `tools` out with `Bash`.
 
@@ -120,4 +120,4 @@ A team from before version 0.2 has no `why_this_size`, `private` or `originals`:
 
 - Never write secrets, customer data, private details or words from past chats into a team file. Team files get shared.
 - Never build a team that decides alone where people, animals, money or the law can be harmed. It prepares, and a qualified person decides.
-- Never give an agent more than its work needs. Commands and the web are off unless the plan says why.
+- Never give an agent more than its work needs. The agents get no commands and no internet unless the plan says why, and the AI the person talks to asks first.

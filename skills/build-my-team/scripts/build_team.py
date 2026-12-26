@@ -21,7 +21,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 from formats import AI_TOOLS, TIERS, chosen_tools, start_lines  # noqa: E402
-from render import TOOLS as NORMAL_TOOLS, render_team, size, tidy  # noqa: E402
+from render import render_start, render_team, size, tidy, tools_of  # noqa: E402
 
 SLUG = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")
 MAX_SLUG = 40
@@ -29,6 +29,11 @@ KINDS = ("lead", "maker", "reviewer", "helper")
 WRITE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 TOOLS = {"Read", "Grep", "Glob", "Bash", "WebSearch", "WebFetch", "Skill", "TodoWrite"} | WRITE_TOOLS
 ONLINE = {"Bash", "WebSearch", "WebFetch"}
+PLAN_FIELDS = {
+    "name", "purpose", "why_this_size", "owner", "owner_only", "private", "originals", "rules", "ai_tools", "models", "roles", "first_jobs",
+    "facts", "open_questions",
+}
+ROLE_FIELDS = {"id", "title", "kind", "mission", "when", "owns", "does", "never", "done_when", "reviewed_by", "tier", "tools"}
 MCP_TOOL = re.compile(r"mcp__[\w-]+")
 # Windows cannot make files with these names
 RESERVED = {"con", "prn", "aux", "nul", *(f"{port}{n}" for port in ("com", "lpt") for n in range(1, 10))}
@@ -115,6 +120,8 @@ def check_shape(plan: dict) -> list[str]:
         for field in (*ROLE_LISTS, "tools"):
             if field in role and not is_text_list(role[field]):
                 problems.append(f"{label}: {field} must be a list of text")
+        if role.get("tools") == []:
+            problems.append(f"{label}: tools is empty. Leave it out for the normal set, or name at least one")
         if is_text_list(role.get("tools")):
             wrong = [tool for tool in role["tools"] if tool not in TOOLS and not MCP_TOOL.fullmatch(tool)]
             problems += [f"{label}: '{tool}' is not a tool. Use one name for each entry, from: {', '.join(sorted(TOOLS))}" for tool in wrong]
@@ -145,8 +152,10 @@ def check_roles(plan: dict) -> list[str]:
             problems.append(f"{name}: say how anyone can tell the work is done (done_when)")
         if role["kind"] == "reviewer" and WRITE_TOOLS & set(role.get("tools", [])):
             problems.append(f"{name}: a reviewer reports and never changes the work, so take away Write and Edit")
-        if role["kind"] == "lead" and "reviewed_by" in role and by_id.get(role["reviewed_by"], {}).get("kind") != "reviewer":
-            problems.append(f"{name}: reviewed_by must name a role of kind 'reviewer'")
+        if role["kind"] != "maker" and "reviewed_by" in role and (
+            role["reviewed_by"] == name or by_id.get(role["reviewed_by"], {}).get("kind") != "reviewer"
+        ):
+            problems.append(f"{name}: reviewed_by must name another role, of kind 'reviewer'")
         if role["kind"] != "maker":
             continue
         reviewer = by_id.get(role.get("reviewed_by", ""))
@@ -159,14 +168,12 @@ def check_roles(plan: dict) -> list[str]:
             if key in owned and owned[key] != name:
                 problems.append(f"'{area}' belongs to both {owned[key]} and {name}: give it to one of them")
             owned[key] = name
+    if size(plan) == "pair" and len(roles) > 2:
+        problems.append("one AI and a checker has one reviewer: make them one, or give the work to makers so that each has its own reviewer")
     for job in plan.get("first_jobs", []):
         if job["role"] not in by_id:
             problems.append(f"first job '{job['title']}': there is no role '{job['role']}'")
     return problems
-
-
-def tools_of(role: dict) -> set[str]:
-    return set(role.get("tools") or NORMAL_TOOLS[role["kind"]])
 
 
 def reach(plan: dict) -> list[str]:
@@ -174,16 +181,22 @@ def reach(plan: dict) -> list[str]:
     agents = [role for role in plan["roles"] if role["kind"] != "lead"]
     lists = {
         "Can run commands on this computer": [role["id"] for role in agents if "Bash" in tools_of(role)],
-        "Can look things up online": [role["id"] for role in agents if tools_of(role) & {"WebSearch", "WebFetch"}],
+        "Can look things up online": [role["id"] for role in agents if {"WebSearch", "WebFetch"} & set(tools_of(role))],
         "Can use a connected service": [role["id"] for role in agents if any(MCP_TOOL.fullmatch(tool) for tool in tools_of(role))],
     }
     lines = [f"{what}: {', '.join(ids) or 'nobody'}" for what, ids in lists.items()] if agents else []
-    return [*lines, "The lead is your own conversation: it can do what your AI tool lets it do"]
+    return [*lines, "The AI you talk to can do what your AI tool lets it do. Its page tells it to ask you first"]
 
 
 def find_warnings(plan: dict) -> list[str]:
     roles = plan["roles"]
-    warnings = []
+    warnings = [f"'{field}' is not a field of a plan, so it does nothing. Is it misspelt?" for field in plan if field not in PLAN_FIELDS]
+    warnings += [
+        f"{role['id']}: '{field}' is not a field of a role, so it does nothing. Is it misspelt?"
+        for role in roles for field in role if field not in ROLE_FIELDS
+    ]
+    if size(plan) == "team" and not any(role["kind"] == "reviewer" for role in roles):
+        warnings.append("nobody in this team checks the work. Is one AI alone enough, or is a checker missing?")
     if not plan.get("why_this_size"):
         warnings.append("say in why_this_size why fewer agents would not do, or why no team is needed")
     lead = next(role for role in roles if role["kind"] == "lead")
@@ -194,7 +207,7 @@ def find_warnings(plan: dict) -> list[str]:
         warnings += [
             f"{role['id']}: can read private files and also go online. Take one away, or be sure that it needs both"
             for role in roles if role["kind"] != "lead"
-            and (tools_of(role) & ONLINE or any(MCP_TOOL.fullmatch(tool) for tool in tools_of(role)))
+            and (ONLINE & set(tools_of(role)) or any(MCP_TOOL.fullmatch(tool) for tool in tools_of(role)))
         ]
     if len(roles) > MAX_ROLES:
         warnings.append(f"{len(roles)} roles is a lot. Every extra role costs time and money: can two be one?")
@@ -281,6 +294,15 @@ def free_place(root: Path, relative: str, text: str) -> tuple[str, Path]:
         number += 1
 
 
+def new_files_beside(root: Path, names: list[str]) -> set[str]:
+    found = set()
+    for name in names:
+        place = root / name
+        if place.parent.is_dir():
+            found |= {f"{name}{other.name[len(place.name):]}" for other in place.parent.iterdir() if re.fullmatch(re.escape(place.name) + r"\.new\d*", other.name)}
+    return found
+
+
 def write_whole(target: Path, text: str) -> None:
     """Write beside the file, then swap, so that a file is never left half written."""
     data = text.encode("utf-8")
@@ -302,16 +324,23 @@ def build(plan: dict, into: Path, dry_run: bool) -> list[tuple[str, str, str]]:
     manifest_path = safe_target(root, manifest_name)
     manifest = read_manifest(manifest_path)
     files = render_team(plan)
+    left_over = [name for name in manifest if name not in files and (root / name).exists()]
     # Every text and every place is checked before the first file is written
     steps = []
-    for name, text in files.items():
+    page = f"team/{plan['name']}/START-HERE.md"
+    for name in sorted(files, key=lambda name: name == page):
+        if name == page:
+            # Last, because it lists everything to remove: also old pages and the .new files beside pages changed by hand
+            extra = {*left_over, *(beside for _, _, _, beside, _ in steps if beside), *new_files_beside(root, [*files, *left_over])}
+            files[name] = render_start(tidy(plan), [*files, *sorted(extra - set(files))])
+        text = files[name]
         text.encode("utf-8")
         target = safe_target(root, name)
         action = decide(target, name, text, manifest)
         beside, target = free_place(root, name, text) if action == "edited" else ("", target)
         steps.append((action, name, text, beside, target))
     results = [(action, name, beside) for action, name, _, beside, _ in steps]
-    results += [("left over", name, "") for name in manifest if name not in files and (root / name).exists()]
+    results += [("left over", name, "") for name in left_over]
     if dry_run:
         return results
     for action, _, text, _, target in steps:
@@ -365,7 +394,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {line}.")
             return 0
         for action, name, beside in build(plan, args.into, args.dry_run):
-            print(f"{name}: {ACTION_TEXT[action].format(beside=beside)}")
+            text = ACTION_TEXT[action].format(beside=beside)
+            print(f"{name}: {text.replace('the new text is in', 'the new text would go to') if args.dry_run else text}")
         if args.dry_run:
             print("\nDry run: nothing was written.")
             return 0

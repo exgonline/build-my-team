@@ -104,7 +104,7 @@ AI_TOOLS = {
     "codex": AiTool("Codex", ".codex/agents/{agent}.toml", ".agents/skills", "${team}", codex_agent),
     "opencode": AiTool("OpenCode", ".opencode/agents/{agent}.md", ".agents/skills", "@{team}", opencode_agent),
     "copilot": AiTool("GitHub Copilot", ".github/agents/{agent}.agent.md", ".agents/skills", "Use the {team} skill", copilot_agent),
-    "any": AiTool("any other AI", "team/{team}/roles/{role}.md", ".agents/skills", "Read {lead} and follow it", plain_agent),
+    "any": AiTool("any other AI", "team/{team}/roles/{role}.md", ".agents/skills", "Read team/{team}/START-HERE.md and start", plain_agent),
 }
 DEFAULT_TOOLS = ["any"]
 
@@ -121,5 +121,5 @@ def start_lines(plan: dict) -> list[str]:
     """How the person starts the team, for each AI tool of the plan."""
     name, keys = plan["name"], chosen_tools(plan)
     return [
-        f"{AI_TOOLS[key].label if len(keys) > 1 or key != 'any' else 'Your AI'}: `{AI_TOOLS[key].start.format(team=name, lead=lead_place(plan, key))}`" for key in keys
+        f"{AI_TOOLS[key].label if len(keys) > 1 or key != 'any' else 'Your AI'}: `{AI_TOOLS[key].start.format(team=name)}`" for key in keys
     ]

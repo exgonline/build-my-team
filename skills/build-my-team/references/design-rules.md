@@ -30,6 +30,7 @@ These rules come from running agent teams on real work. Each one is there becaus
 - `originals` names what must stay as it is, such as "Everything in `originals/`". Work goes to another folder.
 - Nobody runs commands unless the work needs it, because a command can change or send anything. Nobody goes online unless the work needs it.
 - Avoid one agent that reads private files and also goes online: a page on the web can try to give it orders. Let one agent search with a question that holds nothing private, and another work with the files.
+- Think of private things that nobody mentions: health (an allergy too), money, children, addresses. Every page says that these are private, but name what you see in this work.
 - These are instructions, not locks. Only the limits on tools are real, and not in every AI tool. For something that must never leak, keep it out of the folder.
 
 ## Where harm is possible
@@ -51,14 +52,14 @@ Health, animals, chemicals, machines, electricity, children, law, tax and money 
 | `purpose` | One or two sentences: what the team gets done, and for whom |
 | `why_this_size` | One or two sentences: why fewer agents would not do |
 | `owner` | How the team refers to the person, such as "the farmer". Not a private name if the files will be shared |
-| `owner_only` | What only the owner may do or decide |
+| `owner_only` | What an AI never does or decides. The AI stops and asks the owner. Does somebody else decide? Say who: "Approve the minutes (the committee does that)" |
 | `private` | Optional. Kinds of material that must not leave the project |
 | `originals` | Optional. Files and folders that nobody may change |
 | `ai_tools` | Where the team will run, one or more of `claude`, `codex`, `opencode`, `copilot`, `any`. Left out, it is `any`: plain pages that every AI can follow |
 | `models` | Optional. Model names for each tier, by AI tool: `{"codex": {"high": "...", "light": "..."}}`. Left out, Claude Code uses its opus, sonnet and haiku, and the others use the model of the conversation. Never guess a model name: ask, or leave it out |
 | `rules` | Rules for everyone. Few, and specific to this work |
 | `roles` | The list of roles, see below |
-| `first_jobs` | `title`, `role` and `done_when`. Real, small and useful |
+| `first_jobs` | `title`, `role` and `done_when`. Real, small and useful. Describe a job by its kind and date, without the name of a customer |
 | `facts`, `open_questions` | Optional. What is known, and what the lead must ask. They fill FACTS.md the first time only. Write down what the person told you, with the date |
 
 Each role:
@@ -74,7 +75,7 @@ Each role:
 | `done_when` | How anyone can see that the work is done. Needed for every role except a lead that has makers |
 | `reviewed_by` | The `id` of the reviewer. Needed for every maker |
 | `tier` | `high`, `standard` or `light`. Not for the lead, which uses the model of the conversation |
-| `tools` | Leave it out for the normal set. The names are the same for every AI tool, and the script translates them for Claude Code, OpenCode and Copilot. With `codex` and `any` the limits are only words. OpenCode does not limit MCP tools Makers and helpers read and write, reviewers only read. Nobody runs commands or goes online by default. A list here replaces the normal set, so name everything. For work that needs commands, such as programming: `["Read", "Grep", "Glob", "Write", "Edit", "Bash"]`. For work that needs the web: `["Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"]`, without `Write` and `Edit` for a reviewer. Give a reviewer `Bash` only if it must run tests, because a command can also change files |
+| `tools` | Leave it out for the normal set. The names are the same for every AI tool, and the script translates them for Claude Code, OpenCode and Copilot. With `codex` and `any` the limits are only words on the page. OpenCode does not limit MCP tools. Makers and helpers read and write, reviewers only read. Nobody runs commands or goes online by default. A list here replaces the normal set, so name everything. For work that needs commands, such as programming: `["Read", "Grep", "Glob", "Write", "Edit", "Bash"]`. For work that needs the web: `["Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"]`, without `Write` and `Edit` for a reviewer. Give a reviewer `Bash` only if it must run tests, because a command can also change files |
 
 ## Before you build
 

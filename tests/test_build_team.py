@@ -54,6 +54,7 @@ class Checks(unittest.TestCase):
 
     def test_values_of_the_wrong_type_give_problems_and_no_crash(self):
         for bad in (None, 7, [], {}, [1], "", True):
+            self.assertTrue(build_team.check_plan(changed(lambda p: p["roles"][1].update(tools=[])))[0])
             for field in ("name", "purpose", "owner", "owner_only", "rules", "roles"):
                 with self.subTest(field=field, bad=bad):
                     self.assertTrue(build_team.check_plan({**example(), field: bad})[0])
@@ -135,8 +136,38 @@ class Size(unittest.TestCase):
         self.assertIn("Do the work yourself", lead)
         self.assertIn("team/club-newsletter/roles/fact-checker.md", lead)
         self.assertIn("## Done means", lead)
-        self.assertIn("r_lead -. checked by .-> r_fact_checker", files[self.MAP])
+        self.assertIn("Use before an issue goes to the editor", lead)
+        self.assertIn("Never check your own work and call it independent", lead)
+        self.assertIn("open a new chat", lead)
+        self.assertNotIn("mermaid", files[self.MAP])
         self.assertRegex(files[self.MAP], r"\| Newsletter writer \|.*\| Fact checker \|")
+
+    def test_a_pair_has_one_checker(self):
+        plan = pair()
+        plan["roles"].append({**plan["roles"][1], "id": "legal-checker"})
+        self.assertTrue(any("one reviewer" in problem for problem in build_team.check_plan(plan)[0]))
+
+    def test_nobody_is_shown_as_checked_by_themselves_or_by_nobody(self):
+        helper = {"id": "sorter", "title": "Sorter", "kind": "helper", "mission": "Sort.", "when": "Use for sorting.", "does": ["Sort"], "done_when": ["Sorted"]}
+        for role_id, reviewer in (("sorter", "sorter"), ("sorter", "ghost"), ("sorter", "lead"), ("safety-checker", "safety-checker")):
+            plan = changed(lambda p: p["roles"].append(dict(helper)))
+            next(role for role in plan["roles"] if role["id"] == role_id)["reviewed_by"] = reviewer
+            with self.subTest(role_id=role_id, reviewer=reviewer):
+                self.assertTrue(any("another role" in problem for problem in build_team.check_plan(plan)[0]))
+
+    def test_a_team_without_a_checker_is_warned_and_never_told_to_use_one(self):
+        plan = alone()
+        plan["roles"].append({"id": "sorter", "title": "Sorter", "kind": "helper", "mission": "Sort.", "when": "Use for sorting.", "does": ["Sort"], "done_when": ["Sorted"]})
+        self.assertTrue(any("nobody in this team checks" in warning for warning in build_team.check_plan(plan)[1]))
+        lead = render_team(plan)[self.LEAD]
+        self.assertIn("You lead this team", lead)
+        self.assertNotIn("Have it checked", lead)
+        self.assertIn("nobody else has checked", lead)
+
+    def test_a_team_has_its_work_checked_by_somebody_else(self):
+        lead = render_team({**example(), "ai_tools": ["any"]})[".agents/skills/agriculture-team/SKILL.md"]
+        for rule in ("Have it checked", "never by the one who made it", "check your own work in the same conversation", "Silence is not a yes", "Must-fix points go back"):
+            self.assertIn(rule, lead)
 
     def test_the_reason_for_the_size_is_asked_for_and_shown(self):
         plan = example()
@@ -166,6 +197,40 @@ class PrivateData(unittest.TestCase):
         for name, text in pages.items():
             with self.subTest(name):
                 self.assertTrue(all(item in text for item in plan["private"] + plan["originals"]))
+                self.assertIn("Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses", text)
+                self.assertIn("read them, never change, move or delete them", text)
+
+    def test_health_is_private_even_when_the_plan_says_nothing(self):
+        for name, text in render_team(example()).items():
+            if name.endswith(("SKILL.md", "TEAM.md")) or "/agents/" in name:
+                self.assertIn("health, money or family", text, name)
+
+    def test_the_limits_stand_in_words_for_every_ai_tool(self):
+        for key in ("claude", "codex", "opencode", "copilot", "any"):
+            for name, text in render_team({**example("software"), "ai_tools": [key]}).items():
+                with self.subTest(name):
+                    if "code-reviewer" in name:
+                        self.assertIn("Do not change, make or delete any file. Run commands only to test", text)
+                        self.assertIn("Do not go online.", text)
+                    elif name.endswith("/SKILL.md"):
+                        self.assertIn("Before you run a command or go online", text)
+            page = "\n".join(text for name, text in render_team({**pair(), "ai_tools": [key]}).items() if "fact-checker" in name)
+            self.assertIn("Do not change, make or delete any file. Do not run commands. Do not go online.", page)
+
+    def test_tools_are_taken_away_where_the_ai_tool_can(self):
+        files = render_team({**pair(), "ai_tools": ["claude", "opencode", "copilot"]})
+        self.assertEqual(front_matter(files[".claude/agents/club-newsletter-fact-checker.md"])["tools"], "Read, Grep, Glob")
+        rules = front_matter(files[".opencode/agents/club-newsletter-fact-checker.md"])["permissions"]
+        self.assertEqual({rule["action"] for rule in rules}, {"edit", "shell", "webfetch", "websearch", "subagent"})
+        self.assertEqual(front_matter(render_team({**example("software"), "ai_tools": ["copilot"]})[".github/agents/app-team-back-end.agent.md"])["tools"],
+                         ["read", "search", "edit", "execute"])
+
+    def test_a_misspelt_field_gives_a_warning(self):
+        plan = {**pair(), "orignals": ["inbox/"]}
+        plan["roles"][1]["nevr"] = ["x"]
+        warnings = "\n".join(build_team.check_plan(plan)[1])
+        self.assertIn("'orignals'", warnings)
+        self.assertIn("'nevr'", warnings)
 
     def test_nobody_runs_commands_or_goes_online_unless_the_plan_says_so(self):
         plan = changed(lambda p: [role.pop("tools", None) for role in p["roles"]])
@@ -182,7 +247,7 @@ class PrivateData(unittest.TestCase):
 
     def test_private_files_together_with_the_web_give_a_warning(self):
         self.assertFalse(any("private files" in warning for warning in build_team.check_plan(pair())[1]))
-        for tool in ("Bash", "WebFetch", "mcp__mail__send"):
+        for tool in ("Bash", "WebFetch", "WebSearch", "mcp__mail__send"):
             plan = pair()
             plan["roles"][1]["tools"] = ["Read", tool]
             with self.subTest(tool):
@@ -205,6 +270,31 @@ class StartHere(unittest.TestCase):
                 self.assertIn(f"`{name}`", page)
         for text in ("/agriculture-team", "$agriculture-team", plan["first_jobs"][0]["title"], plan["owner_only"][0]):
             self.assertIn(text, page)
+
+    def test_it_shows_the_limits_and_how_to_change_it(self):
+        plan = pair()
+        page = render_team(plan)["team/club-newsletter/START-HERE.md"]
+        for text in (*plan["private"], *plan["originals"], *plan["owner_only"], "not locks", "goes to the company behind it",
+                     "https://github.com/exgonline/build-my-team", "delete the folder `team/club-newsletter/`"):
+            self.assertIn(text, page)
+
+    def test_after_a_change_it_still_names_every_file_to_remove(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            build_team.build({**example(), "ai_tools": ["claude", "codex"]}, root, False)
+            edited = root / ".claude/agents/agriculture-team-record-keeper.md"
+            edited.write_text("mine", encoding="utf-8")
+            smaller = {**pair(), "name": "agriculture-team", "ai_tools": ["claude"]}
+            smaller["roles"][1]["id"] = "record-keeper"
+            for _ in range(2):
+                results = build_team.build(smaller, root, False)
+                page = (root / "team/agriculture-team/START-HERE.md").read_text(encoding="utf-8")
+                for path in root.rglob("*"):
+                    name = path.relative_to(root).as_posix()
+                    if path.is_file() and not name.startswith("team/"):
+                        self.assertIn(f"`{name}`", page)
+            self.assertNotIn("update", {action for action, *_ in results})
+            self.assertIn("record-keeper.md.new`", page)
 
     def test_answers_go_into_the_facts_and_open_questions_are_asked_first(self):
         files = render_team({**example(), "facts": ["80 hectares, from the owner, 1 May"]})
@@ -280,7 +370,8 @@ class OtherTools(unittest.TestCase):
         self.assertIn("team/agriculture-team/roles/", lead)
         self.assertIn("If you cannot start agents", lead)
         self.assertTrue(files["team/agriculture-team/roles/record-keeper.md"].startswith("# Record keeper"))
-        self.assertIn("Read .agents/skills/agriculture-team/SKILL.md and follow it", files["team/agriculture-team/TEAM.md"])
+        self.assertIn("Read team/agriculture-team/START-HERE.md and start", files["team/agriculture-team/TEAM.md"])
+        self.assertIn("Read `.agents/skills/agriculture-team/SKILL.md` and follow it", files["team/agriculture-team/START-HERE.md"])
         for name, text in files.items():
             self.assertNotRegex(text, r"(?i)claude|opus|sonnet|haiku|gpt|gemini", name)
 
@@ -321,7 +412,7 @@ class OtherTools(unittest.TestCase):
         self.assertIn("team/agriculture-team/roles/season-planner.md", files)
 
     def test_a_long_purpose_fits_the_skill_header(self):
-        files = self.files("any", purpose="word " * 400)
+        files = self.files("any", purpose="word " * 400, owner="the owner " * 100)
         self.assertLess(len(front_matter(files[".agents/skills/agriculture-team/SKILL.md"])["description"]), 1024)
 
     def test_adding_a_tool_later_keeps_what_was_there(self):

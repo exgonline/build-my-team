@@ -8,7 +8,7 @@ It may be one AI with good notes, one AI with a separate checker, or a small tea
 
 You need an AI tool that works with files on your computer, such as Claude Code, Codex, OpenCode or GitHub Copilot. Make a new, empty folder, open the tool in it, and paste this:
 
-> Get the folder skills/build-my-team from https://github.com/exgonline/build-my-team, read its SKILL.md and follow it. Ask me before you install anything. I need help with: **(say what you do)**
+> Download https://github.com/exgonline/build-my-team into a temporary folder, read skills/build-my-team/SKILL.md in it and follow it. Ask me before you install anything. I need help with: **(say what you do)**
 
 That is all. No commands to learn. To have the skill ready in every project, [install it](#install).
 
@@ -51,7 +51,7 @@ You see something like this, and nothing is built before you say yes:
 > - **Writer:** turns the notes in `inbox/` into one issue
 > - **Fact checker:** compares each date, time and name with the notes, and changes nothing
 > - **Only you:** send the issue, and decide which names and photos may be used
-> - **Private:** the member list. **Never changed:** the notes in `inbox/`. **Online or running commands:** nobody
+> - **Private:** the member list. **Never changed:** the notes in `inbox/`. **Internet:** the checker has none, and the writer asks you first
 > - **First job:** this month's issue. You get a draft, a list of unused notes and the open questions
 >
 > Shall I build it, and write this month's issue with it?
@@ -64,7 +64,7 @@ You see something like this, and nothing is built before you say yes:
 | OpenCode | Its own agents | `@your-team` |
 | Codex | Its own agents | `$your-team` (first [trust the project](#if-something-doesnt-work)) |
 | GitHub Copilot | Its own agents | "Use the your-team skill" |
-| Any other AI that can read files | One page for each role | "Read `.agents/skills/your-team/SKILL.md` and lead the team" |
+| Any other AI that can read files | One page for each role | "Read `team/your-team/START-HERE.md` and start" |
 
 One team can have files for several tools at once. The roles, rules and notes are the same everywhere. No model is written into a team, except in Claude Code, where roles use its `opus`, `sonnet` and `haiku` names. You can [choose the models yourself](#choose-the-models).
 
@@ -172,7 +172,7 @@ These files are made in your project:
 
 ## Change or remove your team
 
-Ask for it, in a session where the skill is installed:
+Ask for it. If the skill isn't installed, use the sentence in your `START-HERE.md`:
 
 > Change my team: we need somebody for the newsletter
 
@@ -180,7 +180,7 @@ Ask for it, in a session where the skill is installed:
 
 Files that you changed by hand are kept, and the new text is put beside them as a `.new` file. Nothing is ever deleted: if a role goes, you are told which file you can remove.
 
-**To remove a team**, delete the files listed at the end of its `START-HERE.md`. Your own work stays.
+**To remove a team**, delete the files listed in its `START-HERE.md`. Your own work stays.
 
 ### Choose the models
 
@@ -198,8 +198,8 @@ Use the names your own tool uses. Without `models`, agents use the model of your
 ## Your private data
 
 - **What your AI reads goes to the company behind it**, like anything you type. If something must never leave your computer, keep it out of the folder.
-- **Say what is private and what must not change.** Every page the AI works by then says so.
-- **Nobody runs commands or goes online by default.** The plan shows you who may, and why.
+- **Say what is private and what must not change.** Every page the AI works by then says so. Health, money and family matters count as private even if you forget to say it.
+- **The agents get no commands and no internet by default.** The plan shows you who gets them, and why. The AI you talk to can do whatever your AI tool allows, and its page tells it to ask you first.
 - **The team's notes are ordinary files.** If you share the folder or put it in Git, the notes go with it.
 - These are instructions to an AI, not locks. Keep a copy of files you can't lose.
 
