@@ -15,13 +15,15 @@ import json
 import os
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 # Leave no __pycache__ folder behind in the skill
 sys.dont_write_bytecode = True
 
 from formats import AI_TOOLS, TIERS, chosen_tools, start_lines  # noqa: E402
+from checkup import look_at_notes  # noqa: E402
 from render import render_start, render_team, size, tidy, tools_of  # noqa: E402
+from webpage import render_webpage  # noqa: E402
 
 SLUG = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")
 MAX_SLUG = 40
@@ -30,7 +32,7 @@ WRITE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 TOOLS = {"Read", "Grep", "Glob", "Bash", "WebSearch", "WebFetch", "Skill", "TodoWrite"} | WRITE_TOOLS
 ONLINE = {"Bash", "WebSearch", "WebFetch"}
 PLAN_FIELDS = {
-    "name", "purpose", "why_this_size", "owner", "owner_only", "private", "originals", "rules", "ai_tools", "models", "roles", "first_jobs",
+    "name", "purpose", "why_this_size", "owner", "owner_only", "private", "private_files", "originals", "rules", "ai_tools", "models", "roles", "first_jobs",
     "facts", "open_questions",
 }
 ROLE_FIELDS = {"id", "title", "kind", "mission", "when", "owns", "does", "never", "done_when", "reviewed_by", "tier", "tools"}
@@ -71,6 +73,12 @@ def is_slug(value: object) -> bool:
     return isinstance(value, str) and len(value) <= MAX_SLUG and value not in RESERVED and SLUG.fullmatch(value) is not None
 
 
+def is_inside(name: str) -> bool:
+    """A place below the project's folder, written the same way on every computer."""
+    parts = PurePosixPath(name).parts
+    return bool(parts) and not PurePosixPath(name).is_absolute() and ".." not in parts and "\\" not in name and ":" not in name
+
+
 def check_ai_tools(plan: dict) -> list[str]:
     problems = []
     known = ", ".join(AI_TOOLS)
@@ -102,6 +110,8 @@ def check_shape(plan: dict) -> list[str]:
     for field in ("facts", "open_questions", "private", "originals"):
         if field in plan and not is_text_list(plan[field]):
             problems.append(f"{field}: must be a list of text")
+    if not is_text_list(plan.get("private_files", [])) or not all(is_inside(name) for name in plan.get("private_files", [])):
+        problems.append("private_files: needs a list of files or folders inside the project, such as 'members/'")
     problems += check_ai_tools(plan)
     roles = plan.get("roles")
     if not isinstance(roles, list) or not roles or not all(isinstance(role, dict) for role in roles):
@@ -203,7 +213,9 @@ def find_warnings(plan: dict) -> list[str]:
     if size(plan) != "team" and not lead.get("done_when"):
         warnings.append(f"{lead['id']}: does the work here, so say how anyone can tell that it is done (done_when)")
     warnings += [f"{role['id']}: say what it does that isn't obvious (does)" for role in roles if role["kind"] != "lead" and not role.get("does")]
-    if plan.get("private"):
+    if plan.get("private_files") and not plan.get("private"):
+        warnings.append("private_files names files, but private does not say what in them is private")
+    if plan.get("private") or plan.get("private_files"):
         warnings += [
             f"{role['id']}: can read private files and also go online. Take one away, or be sure that it needs both"
             for role in roles if role["kind"] != "lead"
@@ -323,18 +335,18 @@ def build(plan: dict, into: Path, dry_run: bool) -> list[tuple[str, str, str]]:
     manifest_name = f"team/{plan['name']}/.built.json"
     manifest_path = safe_target(root, manifest_name)
     manifest = read_manifest(manifest_path)
-    files = render_team(plan)
+    files = {**render_team(plan), f"team/{plan['name']}/START-HERE.html": ""}
     left_over = [name for name in manifest if name not in files and (root / name).exists()]
     # Every text and every place is checked before the first file is written
     steps = []
-    page = f"team/{plan['name']}/START-HERE.md"
-    for name in sorted(files, key=lambda name: name == page):
-        if name == page:
+    pages = {f"team/{plan['name']}/START-HERE.md": render_start, f"team/{plan['name']}/START-HERE.html": render_webpage}
+    for name in [*(name for name in files if name not in pages), *pages]:
+        if name in pages:
             # Last, because it lists everything to remove: also old pages and the .new files beside pages changed by hand
             extra = {*left_over, *(beside for _, _, _, beside, _ in steps if beside), *new_files_beside(root, [*files, *left_over])}
             changed = {name for action, name, *_ in steps if action == "edited"}
             changed |= {name for name in left_over if manifest[name] != digest((root / name).read_text(encoding="utf-8", errors="replace"))}
-            files[name] = render_start(tidy(plan), [*files, *sorted(extra - set(files))], tuple(sorted(changed)))
+            files[name] = pages[name](tidy(plan), [*files, *sorted(extra - set(files))], tuple(sorted(changed)))
         text = files[name]
         text.encode("utf-8")
         target = safe_target(root, name)
@@ -367,6 +379,27 @@ ACTION_TEXT = {
 }
 
 
+def check_up(folder: Path) -> int:
+    plan = load_plan(folder / "team.json")
+    problems, warnings = check_plan(plan)
+    if not problems and (folder.name != plan["name"] or folder.parent.name != "team"):
+        problems.append(f"the plan is for team/{plan['name']}/, and this folder is {folder.name}/")
+    for problem in problems:
+        print(f"PROBLEM  {problem}")
+    if problems:
+        return 1
+    states = {action: [name for done, name, _ in build(plan, folder.parent.parent, True) if done == action] for action in ACTION_TEXT}
+    lines = look_at_notes(plan, folder)
+    lines += [f"The plan changed after the last build, so {name} is out of date" for name in states["new"] + states["update"]]
+    lines += [f"{name} was changed by hand: does the plan need that change too?" for name in states["edited"]]
+    lines += [f"{name} is no longer in the plan, but an AI tool can still find it" for name in states["left over"]]
+    lines += [f"In the plan: {warning}" for warning in warnings]
+    print(f"{plan['name']}: {SIZE_TEXT[size(plan)].format(count=len(plan['roles']))}.\n")
+    print("\n".join(f"- {line}" for line in lines) or "Nothing stands out in the notes.")
+    print("\nThese are signs from the notes, not a judgement. Ask the person before you change anything.")
+    return 0
+
+
 SIZE_TEXT = {"one": "one AI alone", "pair": "one AI and a checker", "team": "a team of {count}, with the lead"}
 
 
@@ -374,6 +407,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a team plan and build the team's files.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="only check the plan").add_argument("plan", type=Path)
+    doctor = commands.add_parser("checkup", help="how is a team doing? It reads the team's own notes and changes nothing")
+    doctor.add_argument("team", type=Path, help="the folder of the team, such as team/bakery")
     builder = commands.add_parser("build", help="check the plan, then write the files")
     builder.add_argument("plan", type=Path)
     builder.add_argument("--into", type=Path, default=Path("."), help="the project folder (default: this one)")
@@ -383,6 +418,8 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     try:
+        if args.command == "checkup":
+            return check_up(args.team.resolve())
         plan = load_plan(args.plan)
         problems, warnings = check_plan(plan)
         for problem in problems:
@@ -403,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.dry_run:
             print("\nDry run: nothing was written.")
             return 0
-        print(f"\nDone. The page for the person is team/{plan['name']}/START-HERE.md.")
+        print(f"\nDone. The page for the person is team/{plan['name']}/START-HERE.html, to open in a browser.")
         print("Open a new session in the project to start:")
         for line in start_lines(plan):
             print(f"  {line}")

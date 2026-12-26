@@ -2,6 +2,8 @@
 
 For an AI that cannot run the scripts. With Python, never use this page: the scripts do it better.
 
+Two things need Python and are left out here: `START-HERE.html`, the picture page, and `check_private.py`. Leave out the lines that name them, and look for private details yourself.
+
 1. Check the plan yourself against "Before you build" in `design-rules.md`.
 2. Make each file below in the project. Fill in every `<place>`, and repeat a line or a table row when there is more than one. Leave out a heading that has nothing under it. Copy all other words as they are: they carry the rules.
 3. **Never write over a file that is already there.** Put the new text beside it as `<file>.new` and tell the person.
@@ -338,6 +340,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 
 ## Good to know
 
+- `team/<name>/START-HERE.html` is this page with a picture of who does what. Open it in your browser.
 - `team/<name>/FACTS.md` holds what the AI knows about your work. The more is right in there, the less it guesses.
 - `team/<name>/NOW.md` shows where things stand.
 - Wrong or missing something? Say so, and ask the AI to write it down.
@@ -346,6 +349,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
+- Not sure what to change? Ask it: "How is my team in `team/<name>/` doing?"
 - To remove the <name> team, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`
@@ -522,6 +526,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 
 ## Good to know
 
+- `team/<name>/START-HERE.html` is this page with a picture of who does what. Open it in your browser.
 - `team/<name>/FACTS.md` holds what the AI knows about your work. The more is right in there, the less it guesses.
 - `team/<name>/NOW.md` shows where things stand.
 - Wrong or missing something? Say so, and ask the AI to write it down.
@@ -530,6 +535,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
+- Not sure what to change? Ask it: "How is my team in `team/<name>/` doing?"
 - To remove the <name> assistant, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`
@@ -704,6 +710,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 
 ## Good to know
 
+- `team/<name>/START-HERE.html` is this page with a picture of who does what. Open it in your browser.
 - `team/<name>/FACTS.md` holds what the AI knows about your work. The more is right in there, the less it guesses.
 - `team/<name>/NOW.md` shows where things stand.
 - Wrong or missing something? Say so, and ask the AI to write it down.
@@ -711,6 +718,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
+- Not sure what to change? Ask it: "How is my team in `team/<name>/` doing?"
 - To remove the <name> assistant, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`

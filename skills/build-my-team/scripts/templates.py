@@ -39,6 +39,8 @@ INTRO = """# Building a team without Python
 
 For an AI that cannot run the scripts. With Python, never use this page: the scripts do it better.
 
+Two things need Python and are left out here: `START-HERE.html`, the picture page, and `check_private.py`. Leave out the lines that name them, and look for private details yourself.
+
 1. Check the plan yourself against "Before you build" in `design-rules.md`.
 2. Make each file below in the project. Fill in every `<place>`, and repeat a line or a table row when there is more than one. Leave out a heading that has nothing under it. Copy all other words as they are: they carry the rules.
 3. **Never write over a file that is already there.** Put the new text beside it as `<file>.new` and tell the person.

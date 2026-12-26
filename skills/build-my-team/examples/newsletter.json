@@ -12,6 +12,9 @@
     "Member list and contact details in `members/`",
     "Anything a member wrote about health, money or family"
   ],
+  "private_files": [
+    "members/"
+  ],
   "originals": [
     "The notes as they came in, in `inbox/`"
   ],

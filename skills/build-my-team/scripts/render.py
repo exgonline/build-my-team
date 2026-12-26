@@ -4,8 +4,12 @@ from __future__ import annotations
 import json
 import re
 import textwrap
+from pathlib import Path
 
 from formats import AI_TOOLS, Agent, chosen_tools, header, lead_place, start_lines
+
+# Copied into the folder of a team, so that it is there also when the skill is not
+PRIVATE_CHECK = Path(__file__).with_name("check_private.py")
 
 TOOLS = {
     "maker": ["Read", "Grep", "Glob", "Write", "Edit"],
@@ -119,6 +123,17 @@ def limits(plan: dict, tell: str = "say so in your report") -> str:
         "## Private\n\nKeep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. "
         f"Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and {tell}.\n\n{bullets([*plan.get('private', []), always])}\n\n"
         + section("Originals: read them, never change, move or delete them", plan.get("originals", []))
+    )
+
+
+def private_check(plan: dict) -> str:
+    if not plan.get("private_files"):
+        return ""
+    script = f"team/{plan['name']}/check_private.py"
+    return (
+        f"Before {plan['owner']} or anybody else gets a result, and after you write in the notes, run `python3 {script} <the file>`. This one command needs no "
+        "yes: it runs on this computer only and changes nothing. Look at every line it shows. Must a private entry be there? Say so to "
+        f"{plan['owner']}. Take out the rest. It finds copies, not meaning, so read the text for hints yourself too. No Python? Then only read, and say that the script did not run.\n\n"
     )
 
 
@@ -271,6 +286,7 @@ def render_lead(plan: dict, lead: dict, keys: list[str]) -> str:
         + section("What you do yourself", lead.get("does", []))
         + section("Never", lead.get("never", []))
         + limits(plan, f"tell {owner}")
+        + private_check(plan)
         + f"## Commands and the internet\n\nBefore you run a command or go online for the first time in a conversation, tell {owner} what for, and wait for a yes. "
         "One yes is enough for the same kind of thing in that conversation, and for nothing else.\n\n"
         + section("Done means", lead.get("done_when", []))
@@ -334,6 +350,12 @@ def render_map(plan: dict) -> str:
 HOME = "https://github.com/exgonline/build-my-team"
 
 
+def to_remove(plan: dict, made: list[str], look_first: tuple[str, ...]) -> tuple[list[str], list[str]]:
+    """The pages outside the team's own folder: those the script made, and those that somebody else wrote or changed."""
+    outside = [path for path in made if not path.startswith(f"team/{plan['name']}/")]
+    return [path for path in outside if path not in look_first], [path for path in outside if path in look_first]
+
+
 def render_start(plan: dict, made: list[str], look_first: tuple[str, ...] = ()) -> str:
     """The one page for the person. Everything else is written for the AI.
 
@@ -341,10 +363,10 @@ def render_start(plan: dict, made: list[str], look_first: tuple[str, ...] = ()) 
     name, owner = plan["name"], plan["owner"]
     title = team_title(plan)
     work = "\n".join(f'- "{job["title"]}"' for job in plan.get("first_jobs", [])) or "- Say what you need, in your own words."
-    agents = "\n".join(f"- `{path}`" for path in made if not path.startswith(f"team/{name}/") and path not in look_first)
-    others = [f"`{path}`" for path in look_first if not path.startswith(f"team/{name}/")]
+    mine, others = to_remove(plan, made, look_first)
+    agents = bullets([f"`{path}`" for path in mine])
     if others:
-        agents += "\n\nThese were here before, or somebody changed them. Look at them before you delete them:\n\n" + bullets(others)
+        agents += "\n\nThese were here before, or somebody changed them. Look at them before you delete them:\n\n" + bullets([f"`{path}`" for path in others])
     keys = chosen_tools(plan)
     lead_key = "any" if "any" in keys else keys[0]
     return (
@@ -359,6 +381,7 @@ def render_start(plan: dict, made: list[str], look_first: tuple[str, ...] = ()) 
         + "These limits are instructions, not locks. What the AI reads goes to the company behind it, as with anything you type. Keep a copy of files you can't lose.\n\n"
         + f"""## Good to know
 
+- `team/{name}/START-HERE.html` is this page with a picture of who does what. Open it in your browser.
 - `team/{name}/FACTS.md` holds what the AI knows about your work. The more is right in there, the less it guesses.
 - `team/{name}/NOW.md` shows where things stand.
 - Wrong or missing something? Say so, and ask the AI to write it down.
@@ -368,6 +391,7 @@ def render_start(plan: dict, made: list[str], look_first: tuple[str, ...] = ()) 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from {HOME} to change my team in `team/{name}/`. I want ..."
+- Not sure what to change? Ask it: "How is my team in `team/{name}/` doing?"
 - To remove {title}, delete the folder `team/{name}/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 {agents}
@@ -439,6 +463,8 @@ def render_team(plan: dict) -> dict[str, str]:
         f"team/{name}/DECISIONS.md": render_decisions(),
         f"team/{name}/team.json": json.dumps(plan, indent=2, ensure_ascii=False) + "\n",
     }
+    if plan.get("private_files"):
+        files[f"team/{name}/{PRIVATE_CHECK.name}"] = PRIVATE_CHECK.read_text(encoding="utf-8")
     for key in keys:
         # AI tools that share a folder share one lead, written for all of them
         sharing = [other for other in keys if lead_place(plan, other) == lead_place(plan, key)]

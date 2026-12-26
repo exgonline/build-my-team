@@ -29,7 +29,7 @@ Assume the AI tool you are running in, and say so. Others can be added later.
 
 If the person wants to skip the questions, make sensible choices and say which ones you made. Facts you don't know, such as a date or a country, go into `open_questions`. Never guess them. Put what they do tell you about the work into `facts`, with "from the owner" and the date, so that nobody has to ask again.
 
-When they have answered, open only what the job needs. You will meet private things that nobody mentioned, such as an allergy, a phone number or somebody's illness: treat them as private and name the kind in the plan. A vague answer such as "the usual" means the same: say which kinds you will treat as private, and go on.
+When they have answered, open only what the job needs. You will meet private things that nobody mentioned, such as an allergy, a phone number or somebody's illness: treat them as private and name the kind in the plan. Name the files they stand in too, as `private_files`: a script then compares every result with them. A vague answer such as "the usual" means the same: say which kinds you will treat as private, and go on.
 
 Only if they have worked in this folder with Claude Code before, offer once to look at their past chats, to see what they really ask for. Can't you tell? Leave it out. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. After a yes, follow `<skill>/references/learning-from-chats.md`.
 
@@ -94,7 +94,7 @@ A team that has never worked is only a promise. Do the job from the plan in this
 
 1. Read the lead's page that you just built, and work by it, also where it says to ask questions first. If you can start agents, note that the new ones are often not found before the next session: start a general agent with the text of the role's page as its instructions, and limit its tools to those of the role if you can.
 2. Work on copies when the job changes files that matter.
-3. Have it checked as the pages say. Look yourself through the result and every file in `team/<name>/` for the private things you saw, also hints such as "one family needn't pay", and take them out. You can't start agents? Then say that nobody independent has checked it, and give the person one short sentence to type in a new chat that does.
+3. Have it checked as the pages say. Run the check for private details if the lead's page names one. It finds copies and not hints, so also look yourself through the result and every file in `team/<name>/` for the private things you saw, also hints such as "one family needn't pay", and take them out. You can't start agents? Then say that nobody independent has checked it, and give the person one short sentence to type in a new chat that does.
 4. Is something open that only the person can answer? Put that question first, and ask it again if they only say "great". Then show the result, in a form they can use as it is: no Markdown marks in a text for an email. Ask: "Is this what you wanted? What would you change?"
 5. Put their answer where it belongs in `team/<name>/team.json`: how one role works in its `does` or `done_when`, a thing for everybody in `rules` (then check and build again), a fact in FACTS.md, a decision in DECISIONS.md. Write in NOW.md what was done, who checked it, and what comes next.
 
@@ -107,8 +107,16 @@ No real job, or no material yet? Then do nothing in its place. Write the job out
 Tell the person, in a few lines:
 
 - what they have now, what the first job showed, and what is not proven
-- how to start next time: the exact words are in `team/<name>/START-HERE.md`, the only page they need
-- that they can say "change my team" at any time
+- how to start next time: the exact words are in `team/<name>/START-HERE.html`, the only page they need, with a picture of who does what. Offer to open it in their browser. Made without Python? Then it is `START-HERE.md`
+- that they can say "change my team" or ask "how is my team doing?" at any time
+
+## "How is my team doing?"
+
+1. Run `python3 <skill>/scripts/build_team.py checkup team/<name>`. It reads the team's notes and changes nothing. No Python? Read TEAM.md, NOW.md, FACTS.md and DECISIONS.md, and look for the same things: open questions, jobs never done, roles never used, pages changed by hand.
+2. Read the notes yourself, and the last few results if the person agrees. The script gives signs, not answers.
+3. Ask the person two things: what did you have to correct, and what did you never use?
+4. Say in a few lines what works, what doesn't, and **one** change you would make first. Smaller is often better: taking a role out counts as a success.
+5. Wait for a yes, then go on with "Changing a team".
 
 ## Changing a team
 

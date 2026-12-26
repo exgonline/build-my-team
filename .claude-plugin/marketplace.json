@@ -1,6 +1,7 @@
 {
   "name": "exgonline",
   "owner": { "name": "EXG AI Solutions" },
+  "metadata": { "description": "Skills by EXG AI Solutions that work with any AI tool" },
   "plugins": [
     {
       "name": "build-my-team",
