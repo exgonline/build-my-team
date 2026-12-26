@@ -1,0 +1,11 @@
+{
+  "name": "exgonline",
+  "owner": { "name": "exgonline" },
+  "plugins": [
+    {
+      "name": "build-my-team",
+      "source": "./",
+      "description": "Designs and builds a team of Claude agents for your own purpose."
+    }
+  ]
+}
