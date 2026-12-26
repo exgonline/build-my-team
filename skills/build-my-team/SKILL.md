@@ -1,6 +1,8 @@
 ---
 name: build-my-team
-description: Designs and builds a team of Claude agents for the user's own purpose, such as software, marketing, a farm, a school or an event. Asks a few questions, can learn from the user's past chats if they agree, proposes roles with one lead and independent checkers, then writes the agent files, a lead skill, a team map and working notes into the project. Use when someone asks for a team of agents, an AI team, or agent roles for their work, or wants to change a team made with this skill. Not for running one task with agents that already exist.
+description: Designs and builds a team of AI agents for the user's own purpose, such as software, marketing, a farm, a school or an event. Asks a few questions, can learn from the user's past chats if they agree, proposes roles with one lead and independent checkers, then writes the agent files, a lead skill, a team map and working notes into the project. Use when someone asks for a team of agents, an AI team, or agent roles for their work, or wants to change a team made with this skill. Not for running one task with agents that already exist.
+license: MIT
+compatibility: Works with any AI tool that can read files. The scripts need Python 3.9 or newer and no network.
 ---
 
 # Build my team
@@ -19,10 +21,11 @@ Then ask, in one message and in plain words, only what you still need:
 2. What does good work look like, and what has gone wrong before?
 3. What may only you decide or do? (spending, sending, publishing, deleting, signing)
 4. What does the team work with? (files, websites, tools)
+5. Which AI tools will run it? Suggest the one you are running in. Others can be added later.
 
 If the person wants to skip the questions, make sensible choices and say which ones you made. Facts you don't know, such as a date or a country, go into `open_questions`. Never guess them.
 
-In the same message, unless they already said no or this project is new, offer to look at their past Claude Code chats, to see what they really ask for. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. If they say no, go on without.
+In the same message, unless they already said no, this project is new or they don't use Claude Code, offer to look at their past Claude Code chats, to see what they really ask for. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. If they say no, go on without.
 
 ### After a yes
 
@@ -49,7 +52,17 @@ Ask whether to build it. Change it until they say yes. If they already told you 
 
 ## 3. Build it
 
-Write the plan as `team.json`, in a temporary folder if you can. `design-rules.md` describes the fields. Then run:
+Write the plan as `team.json`, in a temporary folder if you can. `design-rules.md` describes the fields. `ai_tools` says which files are made:
+
+| Value | For | Agents go to |
+|---|---|---|
+| `claude` | Claude Code | `.claude/agents/` |
+| `codex` | Codex | `.codex/agents/` |
+| `opencode` | OpenCode | `.opencode/agents/` |
+| `copilot` | GitHub Copilot | `.github/agents/` |
+| `any` | Every other AI, also without agents of its own | `team/<name>/roles/` |
+
+Not sure which? Use `any`. It works everywhere, only less by itself. Then run:
 
 ```
 python3 <skill>/scripts/build_team.py check team.json
@@ -65,7 +78,7 @@ No Python? Say so. Then write the same files yourself in the same shape, and che
 
 Read the files that were made as if you were the agent: could you do the first job with only this? Improve the plan and build again if not.
 
-New agents are normally found when a session starts. Tell the person to start a new session and type `/<team name>`, and write out the first job in full, so that they can paste it: what they want, what they know already, and how it will be checked. Say plainly that the team has not been tried until that job is done.
+New agents are normally found when a session starts. Tell the person to start a new session and how to start the team there: the script's last lines say it for each AI tool. Then write out the first job in full, so that they can paste it: what they want, what they know already, and how it will be checked. Say plainly that the team has not been tried until that job is done.
 
 ## Changing a team
 

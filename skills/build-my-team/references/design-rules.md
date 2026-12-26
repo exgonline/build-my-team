@@ -36,10 +36,12 @@ Health, animals, chemicals, machines, electricity, children, law, tax and money 
 
 | Field | What it is |
 |---|---|
-| `name` | Lower case words joined by hyphens. It becomes the command `/name` |
+| `name` | Lower case words joined by hyphens. It becomes the name of the lead: `/name` in Claude Code, `$name` in Codex, `@name` in OpenCode |
 | `purpose` | One or two sentences: what the team gets done, and for whom |
 | `owner` | How the team refers to the person, such as "the farmer". Not a private name if the files will be shared |
 | `owner_only` | What only the owner may do or decide |
+| `ai_tools` | Where the team will run, one or more of `claude`, `codex`, `opencode`, `copilot`, `any`. Left out, it is `any`: plain pages that every AI can follow |
+| `models` | Optional. Model names for each tier, by AI tool: `{"codex": {"high": "...", "light": "..."}}`. Left out, Claude Code uses its opus, sonnet and haiku, and the others use the model of the conversation. Never guess a model name: ask, or leave it out |
 | `rules` | Rules for everyone. Few, and specific to this work |
 | `roles` | The list of roles, see below |
 | `first_jobs` | `title`, `role` and `done_when`. Real, small and useful |
@@ -58,7 +60,7 @@ Each role:
 | `done_when` | How anyone can see that the work is done. Needed for every role except the lead |
 | `reviewed_by` | The `id` of the reviewer. Needed for every maker |
 | `tier` | `high`, `standard` or `light`. Not for the lead, which uses the model of the conversation |
-| `tools` | Leave it out for the normal set. Makers read, write and run commands, helpers read and write, reviewers only read. A list here replaces the normal set, so name everything. For work that needs the web: `["Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"]`, without `Write` and `Edit` for a reviewer. Give a reviewer `Bash` only if it must run tests, because a command can also change files |
+| `tools` | Leave it out for the normal set. The names are the same for every AI tool, and the script translates them for Claude Code, OpenCode and Copilot. With `codex` and `any` the limits are only words. OpenCode does not limit MCP tools Makers read, write and run commands, helpers read and write, reviewers only read. A list here replaces the normal set, so name everything. For work that needs the web: `["Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"]`, without `Write` and `Edit` for a reviewer. Give a reviewer `Bash` only if it must run tests, because a command can also change files |
 
 ## Before you build
 

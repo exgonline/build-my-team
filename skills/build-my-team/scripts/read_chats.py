@@ -6,7 +6,7 @@
     python3 read_chats.py --project . --count-only         only say how many there are
 
 It reads the chat files on this computer, prints to the screen, and writes and sends nothing itself. What it prints does
-become part of the conversation with Claude, so the person must agree first. Only messages the person typed are used: no answers,
+become part of the conversation with the AI, so the person must agree first. Only messages the person typed are used: no answers,
 files, pictures or tool results. Things that look like passwords, keys, links, email addresses and long numbers are masked.
 Masking can miss something. Names and street addresses are NOT masked.
 """

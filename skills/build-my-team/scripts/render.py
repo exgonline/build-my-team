@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import json
 import re
+import textwrap
 
-MODELS = {"high": "opus", "standard": "sonnet", "light": "haiku"}
+from formats import AI_TOOLS, Agent, chosen_tools, header, lead_place, start_lines
+
 TOOLS = {
     "maker": ["Read", "Grep", "Glob", "Write", "Edit", "Bash"],
     "helper": ["Read", "Grep", "Glob", "Write", "Edit"],
@@ -39,8 +41,13 @@ def section(title: str, items: list[str]) -> str:
     return f"## {title}\n\n{bullets(items)}\n\n" if items else ""
 
 
+# Letters that TOML or YAML does not allow. An AI tool may drop such a file without a word.
+UNREADABLE = re.compile(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff\ufffe\uffff]")
+MAX_PURPOSE_IN_HEADER = 600  # the Agent Skills format allows 1024 characters for the whole description
+
+
 def one_line(text: str) -> str:
-    return " ".join(text.split())
+    return " ".join(UNREADABLE.sub(" ", text).split())
 
 
 def tidy(value):
@@ -53,19 +60,13 @@ def tidy(value):
 
 
 def plain_skill_text(text: str) -> str:
-    """Claude Code fills in $1 and $ARGUMENTS in a skill and runs commands
+    """Some AI tools, such as Claude Code, fill in $1 and $ARGUMENTS in a skill and run commands
     that have a backtick next to an exclamation mark. A space keeps "$ 50" an amount of money."""
     return re.sub(r"!(?=`)|`(?=!)", r"\g<0> ", re.sub(r"\$(?=[\w{])", "$ ", text))
 
 
 def cell(text: str) -> str:
     return one_line(text).replace("|", "\\|")
-
-
-def header(fields: dict[str, str]) -> str:
-    """Front matter. A JSON string is also a valid YAML string, so quotes and colons in the text cannot break it."""
-    lines = "\n".join(f"{key}: {json.dumps(one_line(value), ensure_ascii=False)}" for key, value in fields.items())
-    return f"---\n{lines}\n---\n"
 
 
 def team_title(plan: dict) -> str:
@@ -77,16 +78,23 @@ def agent_name(plan: dict, role_id: str) -> str:
     return f"{plan['name']}-{role_id}"
 
 
-def render_agent(plan: dict, role: dict) -> str:
+def describe_agent(plan: dict, role: dict, ai_tool: str) -> Agent:
+    tier = role.get("tier", "standard")
+    return Agent(
+        name=agent_name(plan, role["id"]),
+        description=f"{role['title']} of {team_title(plan)}. {role['when']}",
+        tools=role.get("tools") or TOOLS[role["kind"]],
+        model=plan.get("models", {}).get(ai_tool, {}).get(tier),
+        tier=tier,
+        body=render_role(plan, role),
+    )
+
+
+def render_role(plan: dict, role: dict) -> str:
+    """What an agent is told. The same for every AI tool."""
     reviewer = agent_name(plan, role["reviewed_by"]) if role.get("reviewed_by") else "a reviewer"
-    fields = {
-        "name": agent_name(plan, role["id"]),
-        "description": f"{role['title']} of {team_title(plan)}. {role['when']}",
-        "tools": ", ".join(role.get("tools") or TOOLS[role["kind"]]),
-        "model": MODELS[role.get("tier", "standard")],
-    }
     return (
-        f"{header(fields)}\n# {one_line(role['title'])}\n\n{role['mission'].strip()}\n\n"
+        f"# {one_line(role['title'])}\n\n{role['mission'].strip()}\n\n"
         f"The team's purpose: {plan['purpose'].strip()}\n\n"
         f"Read `team/{plan['name']}/TEAM.md` and `team/{plan['name']}/FACTS.md` first, then only what your job needs.\n\n"
         + section("Belongs to you", role.get("owns", []))
@@ -101,16 +109,34 @@ def render_agent(plan: dict, role: dict) -> str:
     )
 
 
-def render_lead(plan: dict, lead: dict) -> str:
+def how_to_give_jobs(plan: dict, keys: list[str]) -> str:
+    """Tools with agents of their own start one by its name. For any other AI the role's page does the same work."""
+    start = "Start the agent with the name in the table. It begins with an empty memory and sees only your brief."
+    if "any" not in keys:
+        return start
+    pages = f"team/{plan['name']}/roles/"
+    first = next(role["id"] for role in plan["roles"] if role["kind"] != "lead")
+    example = f"{first}.md"
+    other = (
+        f"Every role has a page in `{pages}`, such as `{example}` for `{agent_name(plan, first)}`. Start a separate agent with that page as its "
+        "instructions, and add your brief. If you cannot start agents, do the role's job here by its page, and say that you did. A check "
+        f"then needs a fresh pair of eyes: ask {plan['owner']} to open a new conversation with the reviewer's page and the work. Never "
+        "check your own work in the same conversation and call it independent."
+    )
+    return other if keys == ["any"] else f"{start}\n\nNo agents with these names? {other}"
+
+
+def render_lead(plan: dict, lead: dict, keys: list[str]) -> str:
     name, owner = plan["name"], plan["owner"]
     rows = "\n".join(
         f"| `{agent_name(plan, role['id'])}` | {cell(role['when'])} |" for role in plan["roles"] if role["kind"] != "lead"
     )
-    fields = {"name": name, "description": f"Lead {team_title(plan)}. {plan['purpose']} Use when {owner} asks the team for something."}
+    purpose = textwrap.shorten(plan["purpose"], MAX_PURPOSE_IN_HEADER, placeholder=" ...")
+    fields = {"name": name, "description": f"Lead {team_title(plan)}. {purpose} Use when {owner} asks the team for something."}
     return (
         f"{header(fields)}\n# {one_line(lead['title'])}\n\nYou lead this team in the main conversation. {lead['mission'].strip()}\n\n"
         f"**Start:** read TEAM.md, FACTS.md and NOW.md in `team/{name}/`. Then do what {owner} asked, or offer the next job in NOW.md.\n\n"
-        f"## Who does what\n\n| Agent | When |\n|---|---|\n{rows}\n\n"
+        f"## Who does what\n\n| Agent | When |\n|---|---|\n{rows}\n\n{how_to_give_jobs(plan, keys)}\n\n"
         + section("What you do yourself", lead.get("does", []))
         + section("Never", lead.get("never", []))
         + f"""## Each job
@@ -163,6 +189,7 @@ def render_map(plan: dict) -> str:
         f"{render_chart(plan)}\n\n| Role | Looks after | Checked by |\n|---|---|---|\n{rows}\n\n"
         + section(f"Only {plan['owner']} may do or decide this", plan["owner_only"])
         + section("Rules for everyone", plan["rules"])
+        + section("Starting the team, in a new conversation", start_lines(plan))
         + "## Keeping this right\n\n"
         "- A rule changed? Change it in `team.json` and build the team again. That changes it everywhere.\n"
         "- The same mistake twice? Make it a rule.\n- A role nobody used for a month? Take it out.\n"
@@ -220,17 +247,22 @@ Newest first. One entry for each decision: the date, what was decided, who decid
 def render_team(plan: dict) -> dict[str, str]:
     """Every file of the team: its place in the project, and its text."""
     plan = tidy(plan)
-    name = plan["name"]
+    name, keys = plan["name"], chosen_tools(plan)
     lead = next(role for role in plan["roles"] if role["kind"] == "lead")
-    agents = {
-        f".claude/agents/{agent_name(plan, role['id'])}.md": render_agent(plan, role) for role in plan["roles"] if role is not lead
-    }
-    return {
+    files = {
         f"team/{name}/TEAM.md": render_map(plan),
         f"team/{name}/FACTS.md": render_facts(plan),
         f"team/{name}/NOW.md": render_now(plan),
         f"team/{name}/DECISIONS.md": render_decisions(),
         f"team/{name}/team.json": json.dumps(plan, indent=2, ensure_ascii=False) + "\n",
-        f".claude/skills/{name}/SKILL.md": plain_skill_text(render_lead(plan, lead)),
-        **agents,
     }
+    for key in keys:
+        # AI tools that share a folder share one lead, written for all of them
+        sharing = [other for other in keys if lead_place(plan, other) == lead_place(plan, key)]
+        files[lead_place(plan, key)] = plain_skill_text(render_lead(plan, lead, sharing))
+        for role in plan["roles"]:
+            if role is not lead:
+                agent = describe_agent(plan, role, key)
+                place = AI_TOOLS[key].agent_place.format(agent=agent.name, team=name, role=role["id"])
+                files[place] = AI_TOOLS[key].write(agent)
+    return files

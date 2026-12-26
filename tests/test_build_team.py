@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SKILL = Path(__file__).resolve().parent.parent / "skills" / "build-my-team"
 sys.path.insert(0, str(SKILL / "scripts"))
@@ -21,7 +22,8 @@ EXAMPLES = sorted((SKILL / "examples").glob("*.json"))
 
 
 def example(name="farm"):
-    return json.loads((SKILL / "examples" / f"{name}.json").read_text(encoding="utf-8"))
+    """An example plan, built for Claude Code"""
+    return {**json.loads((SKILL / "examples" / f"{name}.json").read_text(encoding="utf-8")), "ai_tools": ["claude"]}
 
 
 def changed(change, name="farm"):
@@ -143,6 +145,95 @@ class Text(unittest.TestCase):
         self.assertIn("- Country and region of the farm", render_team(example())["team/farm-team/FACTS.md"])
 
 
+class OtherTools(unittest.TestCase):
+    """The same plan for every AI tool. The formats follow each tool's documentation."""
+
+    def files(self, *keys, **more):
+        return render_team({**example(), "ai_tools": list(keys), **more})
+
+    def test_without_a_choice_any_ai_can_follow_the_team(self):
+        plan = json.loads((SKILL / "examples" / "farm.json").read_text(encoding="utf-8"))
+        files = render_team(plan)
+        self.assertTrue(all(name.startswith(("team/farm-team/", ".agents/skills/farm-team/")) for name in files), files.keys())
+        lead = files[".agents/skills/farm-team/SKILL.md"]
+        self.assertIn("team/farm-team/roles/", lead)
+        self.assertIn("If you cannot start agents", lead)
+        self.assertTrue(files["team/farm-team/roles/record-keeper.md"].startswith("# Record keeper"))
+        self.assertIn("Read .agents/skills/farm-team/SKILL.md and lead the team", files["team/farm-team/TEAM.md"])
+        for name, text in files.items():
+            self.assertNotRegex(text, r"(?i)claude|opus|sonnet|haiku|gpt|gemini", name)
+
+    def test_every_tool_gets_the_same_instructions(self):
+        files = self.files("claude", "codex", "opencode", "copilot", "any")
+        page = files["team/farm-team/roles/safety-checker.md"]
+        for place in (".claude/agents/farm-team-safety-checker.md", ".opencode/agents/farm-team-safety-checker.md",
+                      ".codex/agents/farm-team-safety-checker.toml", ".github/agents/farm-team-safety-checker.agent.md"):
+            self.assertIn(page, files[place], place)
+
+    def test_codex_files_are_valid_toml(self):
+        try:
+            import tomllib
+        except ImportError:
+            self.skipTest("Python 3.11 or newer is needed to read TOML")
+        def awkward(plan):
+            plan["ai_tools"] = ["codex"]
+            plan["roles"][1].update(title='A "B" \\ C', mission="It's '\'\'\'quoted'\'\'")
+            plan["roles"][2].update(mission="A control \x01 and \x7f letter")
+        for name, text in render_team(changed(awkward)).items():
+            if name.endswith(".toml"):
+                with self.subTest(name):
+                    data = tomllib.loads(text)
+                    self.assertEqual(set(data), {"name", "description", "developer_instructions"})
+                    self.assertIn("## Your report", data["developer_instructions"])
+
+    def test_letters_that_a_tool_cannot_read_are_taken_out(self):
+        def awkward(plan):
+            plan["purpose"] = "Plan\x7f the \x90 season \ufffe"
+            plan["roles"][1].update(title="Plan\x7fner", when="Use\x01 it \ud800 now", mission="A \x9f mission")
+        plan = {**changed(awkward), "ai_tools": ["claude", "codex", "opencode", "copilot", "any"]}
+        for name, text in render_team(plan).items():
+            self.assertNotRegex(text, "[\x00-\x08\x0b-\x1f\x7f-\x9f\ud800-\udfff\ufffe]", name)
+
+    def test_the_lead_names_a_page_that_exists(self):
+        files = self.files("any")
+        self.assertIn("such as `season-planner.md` for `farm-team-season-planner`", files[".agents/skills/farm-team/SKILL.md"])
+        self.assertIn("team/farm-team/roles/season-planner.md", files)
+
+    def test_a_long_purpose_fits_the_skill_header(self):
+        files = self.files("any", purpose="word " * 400)
+        self.assertLess(len(front_matter(files[".agents/skills/farm-team/SKILL.md"])["description"]), 1024)
+
+    def test_adding_a_tool_later_keeps_what_was_there(self):
+        with tempfile.TemporaryDirectory() as folder:
+            build_team.build({**example(), "ai_tools": ["claude"]}, Path(folder), False)
+            results = build_team.build({**example(), "ai_tools": ["claude", "codex"]}, Path(folder), False)
+            self.assertNotIn("left over", {action for action, *_ in results})
+            self.assertTrue((Path(folder) / ".codex/agents/farm-team-record-keeper.toml").exists())
+            self.assertTrue((Path(folder) / ".claude/agents/farm-team-record-keeper.md").exists())
+
+    def test_a_reviewer_cannot_edit_in_opencode_and_copilot(self):
+        files = self.files("opencode", "copilot")
+        reviewer = front_matter(files[".opencode/agents/farm-team-safety-checker.md"])
+        denied = {rule["action"] for rule in reviewer["permissions"] if rule["effect"] == "deny"}
+        self.assertEqual(denied, {"edit", "shell", "subagent"})
+        self.assertEqual(reviewer["mode"], "subagent")
+        self.assertEqual(front_matter(files[".github/agents/farm-team-safety-checker.agent.md"])["tools"], ["read", "search", "web"])
+
+    def test_a_model_is_named_only_when_the_plan_names_it(self):
+        files = self.files("codex", "opencode", models={"opencode": {"high": "some/model"}})
+        self.assertEqual(front_matter(files[".opencode/agents/farm-team-safety-checker.md"])["model"], "some/model")
+        self.assertNotIn("model", front_matter(files[".opencode/agents/farm-team-record-keeper.md"]))
+        self.assertNotIn("\nmodel =", files[".codex/agents/farm-team-safety-checker.toml"])
+
+    def test_wrong_choices_are_refused(self):
+        for bad in ([], ["chatbot"], "claude", ["any", "any"], [1], None):
+            with self.subTest(bad):
+                self.assertTrue(any("ai_tools" in p for p in build_team.check_plan({**example(), "ai_tools": bad})[0]))
+        for bad in ([], {"codex": "x"}, {"other": {}}, {"codex": {"huge": "x"}}, {"codex": {"high": ""}}):
+            with self.subTest(bad):
+                self.assertTrue(any("models" in p for p in build_team.check_plan({**example(), "models": bad})[0]))
+
+
 class Build(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -219,8 +310,10 @@ class Build(unittest.TestCase):
         team = self.root / "team/farm-team/TEAM.md"
         before = team.read_text(encoding="utf-8")
         plan = self.root / "bad.json"
-        plan.write_text(json.dumps({**example(), "purpose": "bad \ud800 x"}), encoding="utf-8")
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        plan.write_text(json.dumps(example()), encoding="utf-8")
+        files = {"team/farm-team/TEAM.md": "changed", "team/farm-team/last.md": "bad \ud800 x"}
+        with mock.patch.object(build_team, "render_team", return_value=files), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(build_team.main(["build", str(plan), "--into", str(self.root)]), 2)
         self.assertEqual(team.read_text(encoding="utf-8"), before)
 

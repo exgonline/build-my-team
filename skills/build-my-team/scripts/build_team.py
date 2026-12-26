@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a team plan (team.json) and turn it into working Claude Code files.
+"""Check a team plan (team.json) and turn it into the files of a team, for the AI tools it names.
 
     python3 build_team.py check team.json
     python3 build_team.py build team.json --into /path/to/project [--dry-run]
@@ -20,12 +20,12 @@ from pathlib import Path
 # Leave no __pycache__ folder behind in the skill
 sys.dont_write_bytecode = True
 
+from formats import AI_TOOLS, TIERS, chosen_tools, start_lines  # noqa: E402
 from render import render_team, tidy  # noqa: E402
 
 SLUG = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")
 MAX_SLUG = 40
 KINDS = ("lead", "maker", "reviewer", "helper")
-TIERS = ("high", "standard", "light")
 WRITE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 TOOLS = {"Read", "Grep", "Glob", "Bash", "WebSearch", "WebFetch", "Skill", "TodoWrite"} | WRITE_TOOLS
 MCP_TOOL = re.compile(r"mcp__[\w-]+")
@@ -65,6 +65,21 @@ def is_slug(value: object) -> bool:
     return isinstance(value, str) and len(value) <= MAX_SLUG and value not in RESERVED and SLUG.fullmatch(value) is not None
 
 
+def check_ai_tools(plan: dict) -> list[str]:
+    problems = []
+    known = ", ".join(AI_TOOLS)
+    keys = plan.get("ai_tools", ["any"])
+    if not is_text_list(keys) or not keys or len(set(keys)) != len(keys) or not set(keys) <= set(AI_TOOLS):
+        problems.append(f"ai_tools: needs a list with one or more of {known}, each once")
+    models = plan.get("models", {})
+    if not isinstance(models, dict) or not all(
+        key in AI_TOOLS and isinstance(names, dict) and all(tier in TIERS and is_text(name) for tier, name in names.items())
+        for key, names in models.items()
+    ):
+        problems.append(f'models: write it as {{"codex": {{"high": "a model name"}}}}, with an AI tool from {known} and {", ".join(TIERS)}')
+    return problems
+
+
 def check_shape(plan: dict) -> list[str]:
     """Problems with types and missing fields. The other checks need a plan that passes this one."""
     problems = []
@@ -79,6 +94,7 @@ def check_shape(plan: dict) -> list[str]:
     for field in ("facts", "open_questions"):
         if field in plan and not is_text_list(plan[field]):
             problems.append(f"{field}: must be a list of text")
+    problems += check_ai_tools(plan)
     roles = plan.get("roles")
     if not isinstance(roles, list) or not roles or not all(isinstance(role, dict) for role in roles):
         return problems + ["roles: needs a list of roles"]
@@ -151,6 +167,10 @@ def find_warnings(plan: dict) -> list[str]:
         warnings.append(f"{len(roles)} roles is a lot. Every extra role costs time and money: can two be one?")
     if not plan.get("first_jobs"):
         warnings.append("there are no first jobs, so nobody will know whether the team works")
+    if "codex" in chosen_tools(plan) and any(role["kind"] == "reviewer" for role in roles):
+        warnings.append("Codex cannot take tools away from one agent: there, only its instructions stop a reviewer from changing the work")
+    if "codex" in chosen_tools(plan):
+        warnings.append("Codex loads the agents of a project only when the person has marked that project as trusted. Tell them")
     if all(role.get("tier", "standard") == "high" for role in roles if role["kind"] != "lead"):
         warnings.append("every role uses the most expensive model: routine work does not need it")
     used = {role.get("reviewed_by") for role in roles}
@@ -306,7 +326,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for action, name, beside in build(plan, args.into, args.dry_run):
             print(f"{name}: {ACTION_TEXT[action].format(beside=beside)}")
-        print("\nDry run: nothing was written." if args.dry_run else f"\nDone. Start a new session, then type /{plan['name']}")
+        if args.dry_run:
+            print("\nDry run: nothing was written.")
+            return 0
+        print("\nDone. Open a new session in the project and start the team:")
+        for line in start_lines(plan):
+            print(f"  {line}")
         return 0
     except (PlanError, OSError, UnicodeError) as error:
         print(f"STOPPED  {error}", file=sys.stderr)
