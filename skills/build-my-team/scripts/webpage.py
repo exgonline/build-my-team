@@ -33,8 +33,8 @@ details{border-top:1px solid var(--line);padding:1rem 0}summary{font-weight:600;
 
 SCRIPT = """
 document.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
-var c=b.parentNode.querySelector('code'),done=function(){b.textContent='Copied';document.getElementById('said').textContent='Copied'},pick=function(){var r=document.createRange();r.selectNodeContents(c);
-var s=getSelection();s.removeAllRanges();s.addRange(r);try{if(document.execCommand('copy'))done();else b.textContent='Now press copy'}catch(e){b.textContent='Now press copy'}};
+var c=b.parentNode.querySelector('code'),tell=function(t){b.textContent=t;document.getElementById('said').textContent=t},done=function(){tell('Copied')},pick=function(){var r=document.createRange();r.selectNodeContents(c);
+var s=getSelection();s.removeAllRanges();s.addRange(r);try{if(document.execCommand('copy'))done();else tell('Now press copy')}catch(e){tell('Now press copy')}};
 if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(c.textContent).then(done,pick);else pick()})});
 """.strip()
 

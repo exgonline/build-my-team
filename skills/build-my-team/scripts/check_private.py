@@ -19,6 +19,7 @@ import email.policy
 import html
 import io
 import json
+import quopri
 import re
 import sys
 import unicodedata
@@ -31,9 +32,9 @@ from xml.etree import ElementTree
 TEXT_FILES = {".txt", ".md", ".csv", ".tsv", ".json", ".html", ".htm", ".eml", ".xml", ".yaml", ".yml", ".ics", ".vcf", ""}
 MARKUP = {".html", ".htm", ".md", ".xml", ".eml"}
 OFFICE_FILES = {
-    ".docx": r"word/[^/]+\.xml|docProps/(core|app)\.xml|word/_rels/.*\.rels",
-    ".pptx": r"ppt/(slides|notesSlides|comments)/.*\.(xml|rels)|docProps/(core|app)\.xml",
-    ".xlsx": r"xl/(comments|threadedComments|persons|worksheets/_rels|drawings).*\.(xml|rels)|docProps/(core|app)\.xml",
+    ".docx": r"word/(?!theme/|styles|settings|fontTable|webSettings|numbering).*\.(xml|rels)|docProps/(core|app)\.xml",
+    ".pptx": r"ppt/(slides|notesSlides|comments|charts|diagrams)/.*\.(xml|rels)|docProps/(core|app)\.xml",
+    ".xlsx": r"xl/(workbook\.xml|(comments|threadedComments|persons|worksheets|drawings|charts).*\.(xml|rels))|docProps/(core|app)\.xml",
     ".odt": r"(content|styles|meta)\.xml", ".ods": r"(styles|meta)\.xml", ".odp": r"(content|styles|meta)\.xml",
 }
 SHEETS = {".xlsx", ".ods"}
@@ -46,23 +47,43 @@ PHONE_END = 9  # +44 7700 900123 and 07700 900123 end in the same nine digits
 CARD_DIGITS = 13
 SHORT_LINE = 6  # words, without numbers and email addresses. A text of such lines is a list
 LONG_CELL = 20  # words. A longer cell is a remark, not an entry
+TITLE_ROWS = 6  # headings are looked for in this many rows
+PARTICLES = {"van", "von", "de", "der", "den", "da", "di", "du", "la", "le", "bin", "al", "ten", "ter", "zu"}
 SAME_KIND = 3  # a column with this many rows for each different entry may hold kinds, such as "adult"
 
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")
 RUN = re.compile(r"\+?\(?\d+(?:[\s()./-]{1,3}\d+)*")
 GROUP = re.compile(r"\d+")
+DATE_OR_SUM = re.compile(r"\(?(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})(?:\s.*)?|\d+\.\d\d")
 WORD = re.compile(r"[^\W_]+")
 NO_SPACES = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")  # Japanese and Chinese put no spaces between words
 INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
 DASHES = re.compile("[\u2010-\u2015\u2212]")
 INLINE = re.compile(r"</?(?:a|abbr|b|em|font|i|mark|small|span|strong|sub|sup|u)\b[^<>]*>", re.I)
 TITLES = {"mr", "mrs", "ms", "mx", "miss", "dr", "prof", "sir", "rev", "herr", "frau", "mme", "sra"}
-FIRST_NAME = re.compile(r"\b(first|given|fore|christian) ?names?\b|\bfirst\b|vorname|prenom|^nombre", re.I)
-LAST_NAME = re.compile(r"\b(sur|last|family|second) ?names?\b|\b(last|surname)\b|nachname|apellido|^nom$|achternaam", re.I)
+FIRST_NAME = re.compile(r"(?:.*\b)?(?:(?:first|given|fore|christian)[ _-]?names?|vornamen?|prenoms?|nombres?|voornaam)\W*|first", re.I)
+LAST_NAME = re.compile(r"(?:.*\b)?(?:(?:last|family|second)[ _-]?names?|surnames?|nachnamen?|apellidos?|nom|achternaam)\W*|last", re.I)
 HEADINGS = re.compile(
-    r"(?:(?:full|the|of|and|no|number|names?|surname|forename|first|last|e-?mail|mail|phone|telephone|tel|mobile|address|street|town|city|post ?code|zip|kind|type|status|role|group|"
-    r"category|notes?|remarks?|comments?|date|born|birthday|age|member|customer|client|person|who|vorname|nachname|telefon|adresse|strasse|nom|prenom|"
-    r"nombre|apellidos?|telefono|direccion|achternaam)\W*)+", re.I)
+    r"(?:(?:full|the|of|and|or|no|nr|id|ref|number|names?|surnames?|forenames?|first|last|given|family|e-?mails?|mail|phones?|telephone|tel|mobile|cell|address|street|town|"
+    r"city|county|country|post ?code|zip|code|kind|type|status|role|group|team|category|notes?|remarks?|comments?|date|born|birthday|birth|joined|since|age|sum|paid|amount|"
+    r"total|price|fee|members?|players?|customers?|clients?|contacts?|guests?|people|persons?|parents?|child|children|staff|volunteers?|patients?|pupils?|students?|list|who|"
+    r"vornamen?|nachnamen?|telefon|adresse|strasse|ort|plz|nom|prenom|ville|nombre|apellidos?|telefono|direccion|achternaam|voornaam|adres)[\W_]*)+", re.I)
+NO_PERSONS = re.compile(
+    r"(?:.*\b)?(?:kind|type|status|role|group|team|category|town|city|county|country|ort|ville|notes?|remarks?|comments?|sex|gender)\W*", re.I)
+SUMS_AND_DATES = re.compile(r"(?:.*\b)?(?:date|joined|since|until|age|sum|paid|amount|total|price|fee|payment|balance)\W*", re.I)
+STREET = re.compile(
+    r"\b(?:street|st|road|rd|lane|avenue|ave|close|drive|way|court|place|crescent|terrace|gardens?|square|grove|row|walk|mews|house|flat|strasse|str|rue|calle|straat|weg)\b", re.I)
+WHOLE_STREET = re.compile(rf"\b\d+[a-z]?\s+(?:[^\W\d]['\w.-]*\s+){{1,3}}?{STREET.pattern}", re.I)
+POST_CODE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b")
+SPLIT = re.compile(r"[,;|/&()\[\]\n:\t]|\s-+\s|\b(?:and|und|et|y|en)\b")
+# A name that is also an ordinary word is worth a look, and no proof
+ORDINARY = set(
+    "april art august baker banks barber bay bell best bill bird bishop black bond brook brown bush butler cook cooper cross day dean drew earl east faith farmer field "
+    "fields fisher fox frank gardener glass gold grace grant gray green grey hall heather hill holly hope hunt hunter ivy jack jade joy june king knight lake lane law "
+    "little long lord marsh mark mason may mercy miller moon moor north olive page park parker penny pool poppy porter potter price prince reed rich rob rock rose ruby "
+    "sage sandy sharp shepherd short singer small south spring star stone street summer sunny taylor violet walker ward waters way wells west white will winter wise wood "
+    "woods young".split())
+OTHER_LETTERS = str.maketrans({"\u00f8": "o", "\u00d8": "O", "\u0142": "l", "\u0141": "L", "\u0111": "d", "\u0110": "D", "\u00e6": "ae", "\u00c6": "Ae", "\u0153": "oe", "\u0131": "i"})
 
 
 class Unreadable(Exception):
@@ -73,7 +94,7 @@ class Entry(NamedTuple):
     text: str
     source: str
     weak: bool = False
-    """A first name alone: worth a look, and no proof"""
+    """Such as a first name alone: worth a look, and no proof"""
 
 
 class Find(NamedTuple):
@@ -89,7 +110,7 @@ class Find(NamedTuple):
 
 def plain(text: str) -> str:
     """One way of writing for both sides: no accents, no invisible signs, one kind of dash. Lines stay where they are."""
-    text = INVISIBLE.sub("", unicodedata.normalize("NFKD", text))
+    text = INVISIBLE.sub("", unicodedata.normalize("NFKD", text)).translate(OTHER_LETTERS)
     return DASHES.sub("-", "".join(sign for sign in text if not unicodedata.combining(sign)))
 
 
@@ -176,6 +197,14 @@ def office_text(path: Path) -> str:
         if name.endswith(".rels"):
             texts += re.findall(r'"mailto:([^"?]+)', text)
             continue
+        texts += [html.unescape(value) for value in re.findall(r'\s(?:descr|title)="([^"]+)"', text)]
+        if name == "xl/workbook.xml" or name.startswith("xl/worksheets/"):
+            # Of these only the names of the sheets, and what is printed above and below them. The cells are read as a table
+            printed = re.findall(r"<(?:odd|even|first)(?:Header|Footer)>(.*?)</", text, re.S)
+            texts += [html.unescape(value) for value in re.findall(r'<sheet [^>]*?name="([^"]+)"', text)]
+            texts += [re.sub(r'&(?:"[^"]*"|\d+|[A-Z])', " ", html.unescape(value)) for value in printed]
+            continue
+        text = re.sub(r"<w:noBreakHyphen\s*/>", "-", text)
         # The end of a paragraph, a cell or a line starts a new line. Everything else in <> goes, also inside a word
         text = re.sub(r"</(?:\w+:)?(?:p|h|si|c|row|creator|lastModifiedBy|title|subject|keywords)>|<(?:\w+:)?(?:br|tab|s|line-break)\b[^>]*/>", "\n", text)
         texts.append(html.unescape(re.sub(r"<[^>]*>", "", text)))
@@ -203,7 +232,10 @@ def mail_text(data: bytes) -> str:
     texts = [f"{name}: {value}" for name, value in message.items() if name.lower() in ("from", "to", "cc", "bcc", "subject", "reply-to")]
     for part in message.walk():
         if part.get_content_maintype() == "text":
-            texts.append(str(part.get_content()))
+            try:
+                texts.append(str(part.get_content()))
+            except (LookupError, ValueError):
+                raise Unreadable("a part of it is written in an unknown way") from None
         elif not part.is_multipart():
             raise Unreadable("it has an attachment: save that and name it too")
     return "\n".join(texts)
@@ -248,6 +280,8 @@ def words(text: str) -> tuple[str, ...]:
 
 def leaves(value: object) -> Iterator[str]:
     if isinstance(value, dict):
+        # A name can be the key: {"Margaret Okafor": "chair"}
+        yield from (key for key in value if re.search(r"[^\W\d_]\s+[^\W\d_]", key) and not HEADINGS.fullmatch(plain(key)))
         value = list(value.values())
     if isinstance(value, list):
         for item in value:
@@ -256,9 +290,36 @@ def leaves(value: object) -> Iterator[str]:
         yield str(value)
 
 
+def rows_of_csv(text: str, kind: str) -> list[list[str]]:
+    """The mark that cuts the most lines into the same number of cells. Commas may also stand inside an address."""
+    if kind == ".tsv":
+        mark = "\t"
+    else:
+        lines = [re.sub(r'"[^"]*"', "", line) for line in text.splitlines()[:50] if line.strip()]
+        fits = {}
+        for sign in "\t;|,":
+            counts = [line.count(sign) for line in lines if sign in line]
+            fits[sign] = max(map(counts.count, counts), default=0)
+        mark = max(fits, key=lambda sign: fits[sign])
+    # One quotation mark without its partner would swallow all rows after it
+    quoting = csv.QUOTE_NONE if text.count('"') % 2 else csv.QUOTE_MINIMAL
+    return [[cell.strip('" ') for cell in row] for row in csv.reader(io.StringIO(text), delimiter=mark, quoting=quoting)]
+
+
+def contacts(text: str) -> list[list[str]]:
+    cells = []
+    text = re.sub(r"\r?\n[ \t]", "", re.sub(r"=\r?\n", "", text))
+    for name, options, value in re.findall(r"^(?:\w+\.)?(FN|N|ADR|NICKNAME|ORG)((?:;[^:\n]*)?):(.*)$", text, re.M | re.I):
+        if "QUOTED-PRINTABLE" in options.upper():
+            value = quopri.decodestring(value.encode()).decode("utf-8", errors="replace")
+        parts = [part.replace("\\,", ",").strip() for part in value.split(";")]
+        cells.append(" ".join(reversed(parts[:2])).strip() if name.upper() == "N" else ", ".join(filter(None, parts)))
+    return [[cell] for cell in cells]
+
+
 def rest_of(line: str) -> str:
     """A line without its number or sign in front, and without email addresses and phone numbers"""
-    line = re.sub(r"^\s*(?:[-*+\u2022]|\d{1,4}[.)])\s+", "", line)
+    line = re.sub(r"^\s*(?:[-*+\u2022]|\d{1,4}[.)])\s+(?:\[[ xX]?\]\s*)?", "", line)
     return EMAIL.sub(" ", RUN.sub(lambda run: " " if len(re.sub(r"\D", "", run.group())) >= MIN_DIGITS else run.group(), DASHES.sub("-", line))).strip(" \t-:,;|")
 
 
@@ -271,24 +332,28 @@ def tables(path: Path) -> list[list[list[str]]]:
         return open_office_sheets(path)
     text = read(path)
     if kind in (".csv", ".tsv"):
-        mark = "\t" if kind == ".tsv" else max("\t;,|", key=text[:4000].count)
-        return [list(csv.reader(io.StringIO(text), delimiter=mark))]
+        return [rows_of_csv(text, kind)]
     if kind == ".json":
         try:
             return [[[leaf] for leaf in leaves(json.loads(text))]]
         except ValueError:
             return []
     if kind == ".vcf":
-        fields = re.findall(r"^(?:\w+\.)?(FN|ADR|NICKNAME)[^:\n]*:(.*)$", re.sub(r"\r?\n[ \t]", "", text), re.M | re.I)
-        return [[[" ".join(value.replace("\\,", ",").split(";")).strip()] for _, value in fields]]
-    lines = [line for line in text.splitlines() if line.strip()]
+        return [contacts(text)]
+    lines = [line for line in (without_markup(text) if kind in MARKUP else text).splitlines() if line.strip()]
     piped = [line.strip().strip("|").split("|") for line in lines if line.count("|") >= 2 and not re.fullmatch(r"[\s|:-]+", line)]
     if piped:
         return [piped]
-    short = [line for line in lines if len(words(rest_of(line))) <= SHORT_LINE and not re.search(r"\w[.!?]\s*$", line)]
+    short = [line for line in lines if is_entry(rest_of(line)) and not re.search(r"\w[.!?]\s*$", line)]
     if lines and len(short) >= 0.9 * len(lines):
-        return [[[part] for line in lines for part in (rest_of(line), *re.split(r"\s+-+\s+|[:\t]", rest_of(line)))]]
+        return [[[rest_of(line)] for line in lines]]
     return []
+
+
+def is_entry(line: str) -> bool:
+    """A few words, or a name with more behind it: "Margaret Okafor, 12 High Street, Leeds, LS1 1AA" """
+    first = SPLIT.split(line)[0].split()
+    return len(words(line)) <= SHORT_LINE or (len(words(line)) <= LONG_CELL and len(first) <= 4 and all(word[:1].isupper() for word in first))
 
 
 def is_kind(heading: str, cells: list[str]) -> bool:
@@ -299,49 +364,78 @@ def is_kind(heading: str, cells: list[str]) -> bool:
     return not any(re.search(r"\d", cell) or (len(words(cell)) > 1 and cell == cell.title()) for cell in different)
 
 
-def variants(cell: str) -> Iterator[str]:
-    """The same entry as people write it"""
-    yield cell
-    pieces = [piece.strip() for piece in re.split(r"[,;\n]", cell) if piece.strip()]
-    if len(pieces) > 1:
-        # "12 High Street, Leeds" gives the street
-        yield from (piece for piece in pieces if re.search(r"\d", piece) and len(re.sub(r"\W", "", piece)) > MIN_WITH_DIGITS)
-    if len(pieces) == 2:
-        yield f"{pieces[1]} {pieces[0]}"
-    name = [word for word in re.split(r"[\s,]+", cell) if word.casefold().rstrip(".") not in TITLES]
-    if not re.search(r"\d", cell) and 2 <= len(name) <= 4 and len(pieces) <= 2 and all(word[:1].isupper() for word in name):
-        yield " ".join(name)
-        yield f"{name[0]} {name[-1]}"
+def variants(cell: str, address: bool = False) -> Iterator[tuple[str, bool]]:
+    """The same entry as people write it, and whether it is worth no more than a look"""
+    yield cell, False
+    if len(words(cell)) > LONG_CELL:
+        return
+    for pattern in (WHOLE_STREET, POST_CODE):
+        yield from ((match.group(), False) for match in pattern.finditer(cell))
+    pieces = [piece.strip(" .") for piece in SPLIT.split(cell) if piece.strip(" .")]
+    if len(pieces) == 2 and "," in cell and not re.search(r"\d", cell):
+        yield f"{pieces[1]} {pieces[0]}", False
+    has_number = bool(re.search(r"\d", cell))
+    for at, piece in enumerate(pieces):
+        numbered = bool(re.search(r"\d", piece))
+        if len(pieces) > 1 and (numbered or " " not in piece):
+            # "12 High Street, Leeds" gives the street. "since 2019" and "Leeds" are no proof
+            if len(re.sub(r"\W", "", piece)) > (MIN_WITH_DIGITS if numbered else 1):
+                yield piece, not (numbered and piece[:1].isdigit())
+        if numbered and STREET.search(piece):
+            continue
+        run: list[str] = []
+        for word in [*re.split(r"\s+", piece), ""]:
+            if word[:1].isupper() and word.casefold().rstrip(".") not in TITLES:
+                run.append(word)
+                continue
+            if len(run) > 1:
+                no_proof = address or (has_number and at > 0)
+                for name in {" ".join(run[:4]), " ".join(run[:2]), f"{run[0]} {run[-1]}", f"{run[-1]} {run[0]}"}:
+                    yield name, no_proof
+            run = [] if word.casefold().rstrip(".") in TITLES or not run or not word else run if word in PARTICLES else []
 
 
-def entries(rows: list[list[str]], source: str) -> tuple[list[Entry], list[str]]:
-    """What to look for, and what was left out"""
-    rows = [[cell.strip() for cell in row] for row in rows if any(cell.strip() for cell in row)]
-    first = [plain(cell) for cell in rows[0]] if rows else []
-    # The whole cell must be a heading: somebody may be called John Street
-    headings = [bool(HEADINGS.fullmatch(cell)) for cell in first if cell]
-    has_headings = (any(headings) if len(rows) > 1 else all(headings)) and not any(re.search(r"\d|@", cell) for cell in first)
-    head, body = (first, rows[1:]) if has_headings else ([], rows)
-    found, notes, columns = [], [], {}
+def heading_row(rows: list[list[str]]) -> int:
+    """Where the headings stand, or -1. A title may stand above them, in fewer cells."""
+    for at, row in enumerate(rows[:TITLE_ROWS]):
+        cells = [plain(cell) for cell in row if cell]
+        fits = [bool(HEADINGS.fullmatch(cell)) for cell in cells]
+        above = max((sum(map(bool, other)) for other in rows[:at]), default=0)
+        if (at and above >= len(cells)) or any(re.search(r"\d|@", cell) for cell in cells):
+            continue
+        if fits[0] or (sum(fits) > 1 and sum(fits) > len(fits) / 2):
+            return at
+    return -1
+
+
+def entries(rows: list[list[str]], source: str) -> tuple[list[Entry], list[str], list[str]]:
+    """What to look for, the cells whose numbers count, and what was left out"""
+    rows = [row for row in ([cell.strip() for cell in row] for row in rows) if any(row)]
+    at = heading_row(rows)
+    head, body = ([plain(cell) for cell in rows[at]], rows[:at] + rows[at + 1:]) if at >= 0 else ([], rows)
+    # Somebody may be called Street. What is no heading in that row is still worth a look
+    found = [Entry(cell, source, True) for cell in (rows[at] if head else []) if cell and not HEADINGS.fullmatch(plain(cell))]
+    cells_with_numbers, notes, first, last = [], [], [], []
     for column in range(max(map(len, body), default=0)):
         heading = head[column] if column < len(head) else ""
         cells = [row[column] for row in body if column < len(row) and row[column]]
-        if FIRST_NAME.search(heading):
-            columns["first"] = column
-        elif LAST_NAME.search(heading):
-            columns["last"] = column
-        if is_kind(heading, cells):
-            notes.append(f"column {column + 1} of a list in {source} was left out: it seems to hold kinds, such as \"adult\", and no persons")
+        if SUMS_AND_DATES.fullmatch(heading):
+            notes.append(f"column {column + 1} of a list in {source} was left out: its heading says that it holds dates or sums")
             continue
+        cells_with_numbers += cells
+        if NO_PERSONS.fullmatch(heading) or is_kind(heading, cells):
+            notes.append(f"column {column + 1} of a list in {source} was left out: it seems to hold kinds, places or remarks, and no persons")
+            continue
+        first += [column] if FIRST_NAME.fullmatch(heading) else []
+        last += [column] if LAST_NAME.fullmatch(heading) else []
         for cell in dict.fromkeys(cells):
-            alone = columns.get("first") == column and len(words(cell)) == 1
-            found += [Entry(text, source, alone) for text in variants(cell)]
-    if len(columns) == 2:
-        for row in body:
-            both = [row[columns[name]] if columns[name] < len(row) else "" for name in ("first", "last")]
-            if all(both):
-                found += [Entry(" ".join(both), source), Entry(" ".join(reversed(both)), source)]
-    return found, notes
+            alone = column in first and len(words(cell)) == 1
+            found += [Entry(text, source, alone or weak) for text, weak in variants(cell, "address" in heading.casefold())]
+    for row in body if first and last else []:
+        for one, other in ((one, other) for one in first for other in last):
+            if max(one, other) < len(row) and row[one] and row[other]:
+                found += [Entry(f"{row[one]} {row[other]}", source), Entry(f"{row[other]} {row[one]}", source)]
+    return found, cells_with_numbers, notes
 
 
 class Private:
@@ -354,25 +448,27 @@ class Private:
     def __len__(self) -> int:
         return sum(map(len, self.by_first_word.values())) + len(self.no_spaces) + len(self.numbers) + len(self.emails)
 
-    def add(self, entry: Entry) -> bool:
-        """False when the entry is too short to look for"""
+    def add(self, entry: Entry) -> str:
+        """"kept", or why it was not: "short", "long", or "" for a cell without letters, because numbers have their own way in"""
         key = words(entry.text)
         solid = "".join(key)
         if NO_SPACES.search(solid):
             if len(solid) > 1:
                 self.no_spaces.setdefault(solid, entry)
-            return len(solid) > 1
+            return "kept" if len(solid) > 1 else "short"
         if solid.isdigit() or not solid:
-            return True  # numbers have their own way in
+            return ""
         if len(key) > LONG_CELL:
-            return True
+            return "long"
         letters_in = len(re.sub(r"\d", "", solid))
         if letters_in < MIN_LETTERS and not (letters_in < len(solid) and len(solid) >= MIN_WITH_DIGITS):
-            return False
+            return "" if entry.weak else "short"
+        if len(key) == 1 and (solid in ORDINARY or entry.text[:1].islower() or HEADINGS.fullmatch(solid)):
+            entry = entry._replace(weak=True)
         known = self.by_first_word.setdefault(key[0], {})
         if key not in known or known[key].weak:
             known[key] = entry
-        return True
+        return "kept"
 
     def add_from_text(self, text: str, source: str) -> int:
         """How many email addresses and numbers it holds"""
@@ -381,10 +477,16 @@ class Private:
             self.emails.setdefault(match.group().casefold(), Entry(match.group(), source))
             count += 1
         for match in RUN.finditer(EMAIL.sub(" ", text)):
-            digits = re.sub(r"\D", "", match.group())
-            if len(digits) >= MIN_DIGITS:
-                self.numbers.setdefault(digits[-PHONE_END:], Entry(match.group(), source))
-                count += 1
+            if DATE_OR_SUM.fullmatch(match.group()):
+                continue
+            # Two numbers may stand side by side: "07700 900123 / 0113 496 0000"
+            for run in dict.fromkeys([match.group(), *re.split(r"\s*/\s*|\s+\(|\)\s+", match.group())]):
+                digits, groups = "", GROUP.findall(run)
+                for at, group in enumerate(groups, 1):
+                    digits += group
+                    if len(digits) >= (MIN_DIGITS if at == len(groups) else PHONE_END + 1):
+                        self.numbers.setdefault(digits[-PHONE_END:], Entry(run, source))
+                        count += 1
         return count
 
 
@@ -397,24 +499,25 @@ def collect(root: Path, names: list[str]) -> tuple[Private, set[Path], list[str]
             problems.append(f"{name}: is not there, or is empty")
         for path in inside:
             files.add(path.resolve())
-            usable, short, kind = 0, 0, f"a {path.suffix or 'nameless'} file in {name}"
+            usable, kind, dropped = 0, f"a {path.suffix or 'nameless'} file in {name}", set()
             try:
                 lists = tables(path)
-                # Cell by cell, so that two numbers side by side stay two
-                cells = [cell for rows in lists for row in rows for cell in row]
-                for text in [*cells, *([read(path)] if path.suffix.lower() not in {".csv", ".tsv", ".xlsx", ".ods"} else [])]:
-                    usable += private.add_from_text(text, name)
+                running = [] if path.suffix.lower() in {".csv", ".tsv", *SHEETS} else [read(path)]
             except (Unreadable, csv.Error) as error:
                 problems.append(f"{kind}: {error if isinstance(error, Unreadable) else 'it is damaged'}")
                 continue
             for rows in lists:
-                found, left_out = entries(rows, name)
+                found, with_numbers, left_out = entries(rows, name)
                 notes += left_out
-                kept = sum(private.add(entry) for entry in found)
-                usable += sum(1 for entry in found if WORD.search(entry.text) and not entry.text.isdigit()) - (len(found) - kept)
-                short += len(found) - kept
-            if short:
+                results = [private.add(entry) for entry in found]
+                dropped.update(results)
+                # Cell by cell, so that two numbers side by side stay two
+                usable += results.count("kept") + sum(private.add_from_text(cell, name) for cell in with_numbers)
+            usable += sum(private.add_from_text(text, name) for text in running)
+            if "short" in dropped:
                 notes.append(f"in {name}, very short entries such as \"Ann\" are not looked for alone")
+            if "long" in dropped:
+                notes.append(f"in {name}, long remarks are not compared, except for email addresses and long numbers")
             if not usable:
                 problems.append(f"{kind}: " + ("there is nothing in it to compare" if lists else "it is running text and no list, so there is nothing to compare"))
             elif not lists:
@@ -454,7 +557,13 @@ def known_in(run: str, private: Private, lengths: list[int]) -> list[Entry]:
 
 
 def look(raw: str, place: str, private: Private, markup: bool) -> list[Find]:
-    text = plain(without_markup(raw)) if markup else plain(raw)
+    """In markup the text is read twice: as people see it, and with everything that stands inside the marks."""
+    finds = look_in(plain(without_markup(raw)), place, private, True) + look_in(plain(html.unescape(raw)), place, private, False) if markup \
+        else look_in(plain(raw), place, private, True)
+    return sorted(dict.fromkeys(finds), key=lambda find: find.line)
+
+
+def look_in(text: str, place: str, private: Private, unknown_too: bool) -> list[Find]:
     finds: list[Find] = []
     line_starts = [match.end() for match in re.finditer("\n", text)]
     lengths = sorted({len(number) for number in private.numbers})
@@ -479,15 +588,12 @@ def look(raw: str, place: str, private: Private, markup: bool) -> list[Find]:
         known = known_in(match.group(), private, lengths)
         for entry in known:
             add(match.start(), entry.text, entry.source)
-        if not known and looks_private(match.group()):
+        if not known and unknown_too and looks_private(match.group()):
             add(match.start(), match.group(), "")
-    # Also in the raw text: an address can stand inside a link
-    for source_text in (text, plain(html.unescape(raw))) if markup else (text,):
-        for match in EMAIL.finditer(source_text):
-            entry = private.emails.get(match.group().casefold())
-            line = source_text.count("\n", 0, match.start()) + 1
-            finds.append(Find(place, line, hide(match.group()), entry.source if entry else ""))
-    return sorted(dict.fromkeys(finds), key=lambda find: find.line)
+    for match in EMAIL.finditer(text):
+        entry = private.emails.get(match.group().casefold())
+        add(match.start(), match.group(), entry.source if entry else "")
+    return finds
 
 
 def shown(path: Path, root: Path) -> str:

@@ -231,6 +231,87 @@ class PrivateDetails(InAProject):
         self.write("issue.md", "Margaret Okafor")
         self.assertEqual(self.look("issue.md")[0], 1)
 
+    def test_a_name_with_anything_beside_it(self):
+        lines = ["Margaret Okafor, chair", "Margaret Okafor, Leeds", "Margaret Okafor, 12 High Street", "Margaret Okafor (chair)", "Margaret Okafor | chair", "1 Margaret Okafor",
+                 "- [x] Margaret Okafor", "- [ ] Margaret Okafor", "<li>Margaret Okafor</li>", "Margaret Okafor, 12 High Street, Leeds, West Yorkshire, LS1 1AA", "chair: Margaret Okafor"]
+        for line in lines:
+            for name in ("list.txt", "list.md"):
+                if line.startswith("<") and name.endswith("txt"):
+                    continue
+                with self.subTest(line=line, name=name):
+                    self.assertEqual(self.found(f"{line}\n", "Thanks to Margaret Okafor", name)[0], 1)
+        for cell in ("Margaret Okafor (treasurer)", "Margaret Okafor & Ben Lund", "\"Margaret Okafor, Ben Lund\"", "\"Lund, Ben and Margaret Okafor\"", "Dr. Margaret Okafor"):
+            with self.subTest(cell):
+                self.assertEqual(self.found(f"Name,Paid\n{cell},yes\n", "Thanks to Margaret Okafor")[0], 1)
+
+    def test_lists_as_programs_and_people_write_them(self):
+        okafor, ring = "Thanks to Margaret Okafor", "ring 07700 900123"
+        cases = [
+            ("Margaret Okafor;Flat 2, 12 High Street, Leeds\n", okafor), ("Name;Address\nMargaret Okafor;Flat 2, 12 High Street, Leeds\nBen Lund;3 Mill Lane, Leeds\n", okafor),
+            ("Margaret Okafor,member\nBen Lund,member\n", okafor), ("Name,Phone\n\"Ben,1\nMargaret Okafor,2\n", okafor),
+            ("Name,Phone\nBen Lund,07700 900123 / 0113 496 0000\n", ring), ("Name,Phone\nBen Lund,07700 900123 / 0113 496 0000\n", "0113 496 0000"),
+            ("Name,Phone\nBen Lund,07700 900123 (2024)\n", ring), ("Name,Phone\nBen Lund,07700 900123 12 High Street\n", ring), ("Name,Phone\nBen Lund,612345 / 612346\n", "612345"),
+            ("First name,Last name,Last payment\nAnn,Lee,May\n", "Thanks to Ann Lee"), ("Child first name,Child surname,Parent surname\nAnn,Lee,Moe\n", "Thanks to Ann Lee"),
+            ("Name,Address\nBen Lund,12 High Street Leeds LS1 1AA\n", "at 12 High Street"), ("Name,Address\nBen Lund,\"Leeds LS13 2AB\"\n", "at LS13 2AB"),
+            ("Name\nMargaret Okafor\n", "Okafor, Margaret"), ("Name\nJens Møller\n", "Jens Moller"),
+        ]
+        for listed, written in cases:
+            with self.subTest(listed=listed, written=written):
+                code, shown = self.found(listed, written)
+                self.assertEqual(code, 1, shown)
+        for name, listed in {"a.json": '{"Margaret Okafor": "chair"}', "a.vcf": "BEGIN:VCARD\nN:Okafor;Margaret;;;\nEND:VCARD\n",
+                             "b.vcf": "FN;ENCODING=QUOTED-PRINTABLE:Margaret Oka=66or\n"}.items():
+            with self.subTest(name):
+                self.assertEqual(self.found(listed, okafor, name)[0], 1)
+        self.assertEqual(self.found("FN:Ben Lund\nADR:;;12 High Street;Leeds;;LS1 1AA;\n", "at 12 High Street", "c.vcf")[0], 1)
+
+    def test_what_stands_inside_marks_is_read_too(self):
+        for name, written in {"a.html": '<a href="tel:07700900123">Ring</a>', "b.html": '<img alt="Margaret Okafor">', "c.html": "<!-- Margaret Okafor -->",
+                              "a.md": "by <Margaret Okafor>", "b.md": "ages < 5, Margaret Okafor, ages > 5"}.items():
+            with self.subTest(name):
+                self.assertEqual(self.found(MEMBERS, written, public=name)[0], 1)
+
+    def test_ordinary_words_and_other_columns_are_no_find(self):
+        listed = "Our club\nName,Phone,Role,Town,Notes,Joined,Paid,Kind\nMargaret Green,07700 900123,Treasurer,Leeds,Tennis,03/05/2019,1200.00,Full Member\n" \
+            "Will Hall,07700 900124,Chair,York,Paid late,04/05/2019,900.00,Full Member\n"
+        code, shown = self.found(listed, "The Treasurer from Leeds plays Tennis. Paid: 1200.00 on 03/05/2019. Name, Phone, Address. A Full Member. Will you come to the Hall?")
+        self.assertEqual(code, 0, shown)
+        for column in (3, 4, 5, 6, 7, 8):
+            self.assertIn(f"column {column} of a list", shown)
+        self.assertEqual(self.found("Members\nMargaret Okafor\n", "Members only")[0], 0)
+        self.assertEqual(self.found("Surname\nGreen\nOkafor\n", "Green grass")[0], 0)
+        self.assertIn("look at", self.found("Surname\nGreen\nOkafor\n", "The Green family")[1])
+        self.assertEqual(self.found("Name,Address\nBen Lund,\"12 High Street, Old Town, West Yorkshire\"\n", "The High Street in West Yorkshire")[0], 0)
+
+    def test_what_is_not_compared_is_named(self):
+        self.assertIn("long remarks", self.found("Name,About\nBen Lund," + "she said so " * 9 + "\n", "Hello")[1])
+        self.assertIn("very short entries", self.found("Name\nAnn\nBen Lund\n", "Hello")[1])
+
+    def test_a_fault_never_looks_like_all_is_well(self):
+        (self.root / "members/a.json").write_text("[" * 100_000, encoding="utf-8")
+        self.assertEqual(self.look("issue.md")[0], 2)
+        (self.root / "members/a.json").unlink()
+        (self.root / self.TEAM / "check_private.py").write_text(
+            (self.root / self.TEAM / "check_private.py").read_text(encoding="utf-8").replace("    root = team.parent.parent\n", '    raise KeyError("Margaret Okafor")\n', 1), encoding="utf-8")
+        code, shown = self.look("issue.md")
+        self.assertEqual(code, 2)
+        self.assertIn("KeyError", shown)
+        self.assertNotIn("Okafor", shown)
+
+    def test_other_places_in_office_files(self):
+        for name, part, text in (
+            ("a.docx", "word/diagrams/data1.xml", "<d xmlns:a='x'><a:p><a:t>Margaret Okafor</a:t></a:p></d>"), ("b.docx", "word/document.xml", '<d><docPr descr="Margaret Okafor"/></d>'),
+            ("c.docx", "docProps/core.xml", "<d><creator>Margaret Okafor</creator></d>"), ("d.docx", "word/_rels/document.xml.rels", '<r Target="mailto:m.okafor@example.org"/>'),
+            ("a.xlsx", "xl/workbook.xml", '<w><sheets><sheet name="Margaret Okafor" sheetId="1"/></sheets></w>'),
+        ):
+            with self.subTest(name):
+                with zipfile.ZipFile(self.root / name, "w") as archive:
+                    if part != "word/document.xml":
+                        archive.writestr("word/document.xml", "<d><p>Hello</p></d>")
+                    archive.writestr("xl/worksheets/sheet1.xml", "<s><headerFooter><oddHeader>x</oddHeader></headerFooter></s>")
+                    archive.writestr(part, text)
+                self.assertEqual(self.look(name)[0], 1)
+
     def test_two_letters_are_never_shown(self):
         shown = self.found(MEMBERS, "Margaret Okafor")[1]
         self.assertIn("M*** O***", shown)
@@ -369,7 +450,7 @@ class PicturePage(InAProject):
         plan = changed(lambda p: p.update(private=["Vet & bank letters"]))
         text = self.page(plan)
         for words in ("<li>Vet &amp; bank letters</li>", "Health, money and family matters", "not locks", 'role="status"', 'aria-label="Copy: /agriculture-team"',
-                      "to change my team in team/agriculture-team/", "style-src 'unsafe-inline'; script-src 'unsafe-inline'\">"):
+                      "to change my team in team/agriculture-team/", ".start button:focus-visible{outline-color:var(--go-ink)", "details::details-content", "getElementById('said').textContent=t", "style-src 'unsafe-inline'; script-src 'unsafe-inline'\">"):
             self.assertIn(words, text)
 
     def test_files_that_were_there_before_are_listed_apart(self):

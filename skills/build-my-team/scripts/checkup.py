@@ -23,7 +23,7 @@ def part(text: str, heading: str) -> list[str]:
     """The points under one heading, without the ones that say there is nothing."""
     match = re.search(rf"^## {re.escape(heading)}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     return [line.strip()[2:] for line in match.group(1).splitlines() if re.match(r"\s*[-*] ", line)
-            and not re.match(r"\s*[-*] (?:\[[xX]\] |(?:nothing|none|no|n/a)\b[^:]{0,12}$)", line, re.I)] if match else []
+            and not re.match(r"\s*[-*] (?:\[[xX]\] |~~.*~~$|(?:nothing|none|no|n/a)\b[^:]{0,12}$)", line, re.I)] if match else []
 
 
 def look_at_notes(plan: dict, folder: Path, now: float | None = None) -> list[str]:
