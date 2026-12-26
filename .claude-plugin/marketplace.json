@@ -1,6 +1,6 @@
 {
   "name": "exgonline",
-  "owner": { "name": "exgonline" },
+  "owner": { "name": "EXG AI Solutions" },
   "plugins": [
     {
       "name": "build-my-team",

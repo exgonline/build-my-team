@@ -2,7 +2,7 @@
   "name": "build-my-team",
   "description": "Designs and builds a team of Claude agents for your own purpose: software, marketing, a farm or anything else.",
   "version": "0.1.0",
-  "author": { "name": "exgonline" },
+  "author": { "name": "EXG AI Solutions" },
   "homepage": "https://github.com/exgonline/build-my-team",
   "license": "MIT"
 }

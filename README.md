@@ -72,4 +72,4 @@ python3 -m unittest discover -s tests
 
 ## Licence
 
-MIT
+MIT. Made by EXG AI Solutions.
