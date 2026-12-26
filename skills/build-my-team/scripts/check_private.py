@@ -21,7 +21,6 @@ import re
 import sys
 import unicodedata
 import zipfile
-from collections import Counter
 from pathlib import Path
 from typing import Iterator, NamedTuple
 from xml.etree import ElementTree
@@ -34,7 +33,8 @@ MIN_DIGITS = 7
 PHONE_END = 9  # +44 7700 900123 and 07700 900123 end in the same nine digits
 CARD_DIGITS = 13
 SHORT_LINE = 6  # words. A text with only lines this short is a list, one entry on each line
-SAME_KIND = 3  # a column where every word comes back this often holds kinds, such as "adult" and "child", and no persons
+SAME_KIND = 3  # a column with this many rows for each different entry holds kinds, such as "adult" and "child", and no persons
+MAX_WORDS = 8  # a longer cell is a remark, not an entry
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 NUMBER = re.compile(r"\+?\(?\d(?:[ ()./-]{0,3}\d){6,}")
@@ -158,13 +158,16 @@ def table(path: Path) -> list[list[str]] | None:
 
 def entries(rows: list[list[str]]) -> Iterator[str]:
     """Every cell that can be a person, an address or a number, without the headings and the columns of kinds."""
-    body = rows[1:] if len(rows) > 1 and len(rows[0]) > 1 else rows
+    head, body = (rows[0], rows[1:]) if len(rows) > 1 and len(rows[0]) > 1 else ([], rows)
     for column in range(max(map(len, body), default=0)):
         cells = [row[column].strip() for row in body if column < len(row) and row[column].strip()]
-        times = Counter(words(cell) for cell in cells)
-        if times and min(times.values()) >= SAME_KIND:
+        # A family shares its surname, so a column of names always counts
+        heading = head[column].casefold() if column < len(head) else ""
+        if not heading.strip().endswith(("name", "names")) and len(cells) >= SAME_KIND * len({words(cell) for cell in cells}):
             continue
         for cell in cells:
+            if len(words(cell)) > MAX_WORDS:
+                continue
             yield cell
             parts = [part.strip() for part in re.split(r"[,;\n]", cell) if part.strip()]
             if len(parts) > 1:
@@ -179,8 +182,9 @@ class Private(NamedTuple):
     numbers: dict[str, tuple[str, str]]
 
 
-def collect(paths: list[Path], root: Path) -> tuple[Private, list[str]]:
-    found, problems = Private({}, {}), []
+def collect(paths: list[Path], root: Path) -> tuple[Private, list[str], list[str]]:
+    """The private entries, what could not be read, and what was read only in part."""
+    found, problems, notes = Private({}, {}), [], []
     for path in paths:
         try:
             rows = table(path)
@@ -189,14 +193,14 @@ def collect(paths: list[Path], root: Path) -> tuple[Private, list[str]]:
             problems.append(f"{shown(path, root)}: {error}")
             continue
         if rows is None:
-            problems.append(f"{shown(path, root)}: it is running text, so only its email addresses and long numbers were compared, no names")
+            notes.append(f"{shown(path, root)} is running text: only its email addresses and long numbers are compared, no names")
         for cell in [*(entries(rows) if rows else []), *EMAIL.findall(text), *NUMBER.findall(text)]:
             key, number = words(cell), digits(cell)
             if NUMBER.fullmatch(cell) and len(number) >= MIN_DIGITS:
                 found.numbers.setdefault(number, (cell, shown(path, root)))
             elif key and len(re.sub(r"[\W\d_]", "", cell)) >= MIN_LETTERS:
                 found.by_first_word.setdefault(key[0], {}).setdefault(key, (cell, shown(path, root)))
-    return found, problems
+    return found, problems, notes
 
 
 def shown(path: Path, root: Path) -> str:
@@ -267,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     problems = [f"{name}: is not there" for name in names if not (root / name).exists()]
     secret = [path for name in names if (root / name).exists() for path in files_in(root / name)]
-    private, unread = collect(secret, root)
+    private, unread, notes = collect(secret, root)
     problems += unread
     hidden = {path.resolve() for path in secret}
     targets = [path for path in sorted(team.glob("*.md"))]
@@ -293,6 +297,8 @@ def main(argv: list[str] | None = None) -> int:
         print(what)
     for problem in problems:
         print(f"NOT CHECKED  {problem}")
+    for note in notes:
+        print(f"note     {note}")
     known = sum(1 for find in finds if find.source)
     entries_known = sum(len(group) for group in private.by_first_word.values()) + len(private.numbers)
     print(f"\n{len(checked)} files checked against {entries_known} private entries: {known or 'no'} private {'entry' if known == 1 else 'entries'} found.")

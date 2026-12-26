@@ -1,0 +1,1 @@
+Please write the quote for the request in june/request.txt, and save it as june/quote.txt.

@@ -78,6 +78,15 @@ class PrivateDetails(InAProject):
         self.write("issue.md", "Every adult and child is welcome on 14.06.2027 18.00. Mark the date. The harts ran. Ref 2027-06-14 100")
         self.assertEqual(self.look("issue.md")[0], 0, self.look("issue.md"))
 
+    def test_kinds_and_remarks_in_a_list_are_no_persons(self):
+        rows = [f"Person{chr(65 + at)} Longname,Adult,First name only" for at in range(8)] + ["Zed Zimmer,Junior,Please ring first because she works at night and sleeps"]
+        self.write("members/list.csv", "\n".join(["Who,Kind,How to name them", *rows]))
+        self.write("issue.md", "Junior open day. Adult fees go up. First name only.")
+        self.assertEqual(self.look("issue.md")[0], 0, self.look("issue.md"))
+        self.write("members/list.csv", "First name,Surname\n" + "".join(f"{name},Okafor\n" for name in ("Ada", "Ben", "Cleo", "Dan")))
+        self.write("issue.md", "Thanks to the Okafor family")
+        self.assertEqual(self.look("issue.md")[0], 1)
+
     def test_a_number_nobody_knows_is_shown_but_does_not_count(self):
         self.write("issue.md", "Ring the hall: 0113 496 0000")
         code, shown = self.look("issue.md")
@@ -101,7 +110,8 @@ class PrivateDetails(InAProject):
         self.write("ok.md", "Nothing here")
         self.write("members/notes.txt", "This is a long story about somebody who would rather not be named in a newsletter.")
         code, shown = self.look("ok.md")
-        self.assertEqual(code, 2)
+        self.assertEqual(code, 0)
+        self.assertIn("note     members/notes.txt is running text", shown)
         self.assertIn("no names", shown)
 
     def test_word_and_excel_files_and_plain_lists(self):

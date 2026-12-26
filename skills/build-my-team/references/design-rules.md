@@ -28,7 +28,7 @@ These rules come from running agent teams on real work. Each one is there becaus
 
 - `private` names the kind of material, such as "Customer names and prices in `customers/`". Never write the private thing itself there.
 - `originals` names what must stay as it is, such as "Everything in `originals/`". Work goes to another folder.
-- Is there a list of people? Name it in `private_files` too. The check then doesn't depend on an AI noticing a name.
+- Is there a list of people, such as members or customers? Name it in `private_files` too. The check then doesn't depend on an AI noticing a name.
 - Nobody runs commands unless the work needs it, because a command can change or send anything. Nobody goes online unless the work needs it.
 - Avoid one agent that reads private files and also goes online: a page on the web can try to give it orders. Let one agent search with a question that holds nothing private, and another work with the files.
 - Think of private things that nobody mentions: health (an allergy too), money, children, addresses. Every page says that these are private, but name what you see in this work.
@@ -55,7 +55,7 @@ Health, animals, chemicals, machines, electricity, children, law, tax and money 
 | `owner` | How the team refers to the person, such as "the farmer". Not a private name if the files will be shared |
 | `owner_only` | What an AI never does or decides. The AI stops and asks the owner. Does somebody else decide? Say who: "Approve the minutes (the committee does that)" |
 | `private` | Optional. Kinds of material that must not leave the project |
-| `private_files` | Optional. The files or folders in the project that hold private details, such as `["members/"]`. The team then gets a script that looks for names, addresses and numbers from them in every result. It works best with a list (a spreadsheet, or one entry on each line), and it cannot read PDF files and pictures |
+| `private_files` | Optional. The files or folders in the project that hold private details, such as `["members/"]`. The team then gets a script that looks for names, addresses and numbers from them in every result. Only lists: a spreadsheet, or one entry on each line. In letters and notes it finds only email addresses and long numbers, and it cannot read PDF files and pictures |
 | `originals` | Optional. Files and folders that nobody may change |
 | `ai_tools` | Where the team will run, one or more of `claude`, `codex`, `opencode`, `copilot`, `any`. Left out, it is `any`: plain pages that every AI can follow |
 | `models` | Optional. Model names for each tier, by AI tool: `{"codex": {"high": "...", "light": "..."}}`. Left out, Claude Code uses its opus, sonnet and haiku, and the others use the model of the conversation. Never guess a model name: ask, or leave it out |

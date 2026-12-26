@@ -29,7 +29,7 @@ Assume the AI tool you are running in, and say so. Others can be added later.
 
 If the person wants to skip the questions, make sensible choices and say which ones you made. Facts you don't know, such as a date or a country, go into `open_questions`. Never guess them. Put what they do tell you about the work into `facts`, with "from the owner" and the date, so that nobody has to ask again.
 
-When they have answered, open only what the job needs. You will meet private things that nobody mentioned, such as an allergy, a phone number or somebody's illness: treat them as private and name the kind in the plan. Name the files they stand in too, as `private_files`: a script then compares every result with them. A vague answer such as "the usual" means the same: say which kinds you will treat as private, and go on.
+When they have answered, open only what the job needs. You will meet private things that nobody mentioned, such as an allergy, a phone number or somebody's illness: treat them as private and name the kind in the plan. Is there a list of people, such as members or customers? Name it as `private_files`: a script then compares every result with it. Only lists, not letters or notes: the script finds no names in running text. Not sure whether the job needs a private file? Ask, or look: what the person knows about a customer may matter for the job, even when it must not be in the result. A vague answer such as "the usual" means the same: say which kinds you will treat as private, and go on.
 
 Only if they have worked in this folder with Claude Code before, offer once to look at their past chats, to see what they really ask for. Can't you tell? Leave it out. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. After a yes, follow `<skill>/references/learning-from-chats.md`.
 
@@ -60,7 +60,7 @@ Show the plan before you write anything into the project, in this order and on l
 - what stays private, what never changes, and who may use the internet or run programs on their computer
 - the first job, which is the real one they told you about, and how they will see that it worked
 
-Ask whether to build it, and wait. Change it until they say yes. That yes covers the scripts below and the first job, nothing more.
+Ask whether to build it, and wait. Change it until they say yes. That yes covers the scripts of this skill, the check for private details and the first job, nothing more.
 
 ## 4. Build it
 
@@ -92,10 +92,10 @@ If the project is in Git and something in it is private, say that the team's not
 
 A team that has never worked is only a promise. Do the job from the plan in this conversation, on the person's own material:
 
-1. Read the lead's page that you just built, and work by it, also where it says to ask questions first. If you can start agents, note that the new ones are often not found before the next session: start a general agent with the text of the role's page as its instructions, and limit its tools to those of the role if you can.
+1. Read the lead's page that you just built, and work by it. Questions that change the result come first. Can't the person answer now? Go on, use no guess as a fact, and put the question at the top of what you show them. If you can start agents, note that the new ones are often not found before the next session: start an agent with the text of the role's page as its instructions. Take a kind of agent that can only read for a checker, if your tool has one. Otherwise add: "You may only read. Change nothing and run nothing."
 2. Work on copies when the job changes files that matter.
 3. Have it checked as the pages say. Run the check for private details if the lead's page names one. It finds copies and not hints, so also look yourself through the result and every file in `team/<name>/` for the private things you saw, also hints such as "one family needn't pay", and take them out. You can't start agents? Then say that nobody independent has checked it, and give the person one short sentence to type in a new chat that does.
-4. Is something open that only the person can answer? Put that question first, and ask it again if they only say "great". Then show the result, in a form they can use as it is: no Markdown marks in a text for an email. Ask: "Is this what you wanted? What would you change?"
+4. Is something open that only the person can answer? Put that question first, and ask it again if they only say "great". Then show the result, in a form they can use as it is: no Markdown marks in a text for an email. Is it saved as a file? Then don't repeat a long text, name the file. Their decisions and their result come first, and what you built takes three lines at the end. Ask: "Is this what you wanted? What would you change?"
 5. Put their answer where it belongs in `team/<name>/team.json`: how one role works in its `does` or `done_when`, a thing for everybody in `rules` (then check and build again), a fact in FACTS.md, a decision in DECISIONS.md. Write in NOW.md what was done, who checked it, and what comes next.
 
 Did the checker find nothing that mattered, or did a role have nothing to do? Say so, and offer to take it out.
@@ -104,7 +104,7 @@ No real job, or no material yet? Then do nothing in its place. Write the job out
 
 ## 6. Hand over
 
-Tell the person, in a few lines:
+Tell the person, in at most five lines:
 
 - what they have now, what the first job showed, and what is not proven
 - how to start next time: the exact words are in `team/<name>/START-HERE.html`, the only page they need, with a picture of who does what. Offer to open it in their browser. Made without Python? Then it is `START-HERE.md`

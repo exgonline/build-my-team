@@ -132,8 +132,8 @@ def private_check(plan: dict) -> str:
     script = f"team/{plan['name']}/check_private.py"
     return (
         f"Before {plan['owner']} or anybody else gets a result, and after you write in the notes, run `python3 {script} <the file>`. This one command needs no "
-        "yes: it runs on this computer only and changes nothing. Look at every line it shows. Must a private entry be there? Say so to "
-        f"{plan['owner']}. Take out the rest. It finds copies, not meaning, so read the text for hints yourself too. No Python? Then only read, and say that the script did not run.\n\n"
+        "yes: it runs on this computer only and changes nothing. Look at every line it shows. Some entries belong there, such as the "
+        "name of the customer on their own quote: leave those. Take out the rest, and ask about a doubtful one. It finds copies, not meaning, so read the text for hints yourself too. No Python? Then only read, and say that the script did not run.\n\n"
     )
 
 
