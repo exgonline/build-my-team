@@ -26,13 +26,13 @@ Everything is plain text in your project. You can read it, change it and share i
 
 ## Which AI tools it works with
 
-| Tool | What it gets | Start your team with | How far we tested it (no team has done a real job yet) |
-|---|---|---|---|
-| Claude Code | Its own agents | `/your-team` | Plugin checked, and a trial team built |
-| OpenCode | Its own agents | `@your-team` | OpenCode loaded the agents and the checker's limits |
-| Codex | Its own agents | `$your-team` | Codex found the lead and the agents. It must [trust the project](#if-something-doesnt-work) |
-| GitHub Copilot | Its own agents | "Use the your-team skill" | Written from its documentation, not yet run |
-| Any other AI that can read files | One page for each role | "Read `.agents/skills/your-team/SKILL.md` and lead the team" | Files checked, not yet run |
+| Tool | What it gets | Start your team with |
+|---|---|---|
+| Claude Code | Its own agents | `/your-team` |
+| OpenCode | Its own agents | `@your-team` |
+| Codex | Its own agents | `$your-team` (first [trust the project](#if-something-doesnt-work)) |
+| GitHub Copilot | Its own agents | "Use the your-team skill" |
+| Any other AI that can read files | One page for each role | "Read `.agents/skills/your-team/SKILL.md` and lead the team" |
 
 One team can have files for several tools at once. The roles, rules and notes are the same everywhere. No model is written into a team, except in Claude Code, where roles use its `opus`, `sonnet` and `haiku` names. You can [choose the models yourself](#choose-the-models).
 
