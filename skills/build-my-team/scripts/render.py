@@ -70,7 +70,7 @@ def cell(text: str) -> str:
 
 
 def team_title(plan: dict) -> str:
-    """'the farm-team' and 'the festival team', never 'the farm-team team'."""
+    """'the agriculture-team' and 'the festival team', never 'the agriculture-team team'."""
     return f"the {plan['name']}" + ("" if plan["name"].split("-")[-1] == "team" else " team")
 
 

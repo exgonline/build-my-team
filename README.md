@@ -2,7 +2,7 @@
 
 **A skill that designs a team of AI agents for your work, and builds it.** It isn't tied to one AI model or one AI tool.
 
-Tell it what you do: software, marketing, a farm, a school play. It asks a few questions, proposes a small team and, after your yes, writes the files. You then talk to one lead, who gives the work to the others and has it checked.
+Tell it what you do: software, marketing, agriculture, a school play. It asks a few questions, proposes a small team and, after your yes, writes the files. You then talk to one lead, who gives the work to the others and has it checked.
 
 ```mermaid
 flowchart LR
@@ -103,7 +103,7 @@ More ways to ask:
 
 > Build me a team for a small web shop: one developer, me, and too many bugs
 
-> I run a mixed farm. Build a team for the records, the season plan and the costs
+> I run a mixed agriculture business. Build a team for the records, the season plan and the costs
 
 > Do I need a team for this at all?
 
@@ -175,7 +175,7 @@ python3 skills/build-my-team/scripts/read_chats.py --project /path/to/your/proje
 
 ## Use the builder by hand
 
-You don't need an AI to build the files. Copy one of the [example plans](skills/build-my-team/examples) (software, marketing or a farm), change it, and run:
+You don't need an AI to build the files. Copy one of the [example plans](skills/build-my-team/examples) (software, marketing or agriculture), change it, and run:
 
 ```bash
 python3 skills/build-my-team/scripts/build_team.py check my-plan.json

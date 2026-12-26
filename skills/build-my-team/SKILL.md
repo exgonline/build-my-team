@@ -1,6 +1,6 @@
 ---
 name: build-my-team
-description: Designs and builds a team of AI agents for the user's own purpose, such as software, marketing, a farm, a school or an event. Asks a few questions, can learn from the user's past chats if they agree, proposes roles with one lead and independent checkers, then writes the agent files, a lead skill, a team map and working notes into the project. Use when someone asks for a team of agents, an AI team, or agent roles for their work, or wants to change a team made with this skill. Not for running one task with agents that already exist.
+description: Designs and builds a team of AI agents for the user's own purpose, such as software, marketing, agriculture, a school or an event. Asks a few questions, can learn from the user's past chats if they agree, proposes roles with one lead and independent checkers, then writes the agent files, a lead skill, a team map and working notes into the project. Use when someone asks for a team of agents, an AI team, or agent roles for their work, or wants to change a team made with this skill. Not for running one task with agents that already exist.
 license: MIT
 compatibility: Works with any AI tool that can read files. The scripts need Python 3.9 or newer and no network.
 ---
@@ -37,7 +37,7 @@ Use `--all-projects` only if the person asks for all their projects. Then read `
 
 ## 2. Design it
 
-Read `<skill>/references/design-rules.md`. Read ONE file in `<skill>/examples/` if it helps: `software.json`, `marketing.json` or `farm.json`.
+Read `<skill>/references/design-rules.md`. Read ONE file in `<skill>/examples/` if it helps: `software.json`, `marketing.json` or `agriculture.json`.
 
 Fewest roles that do the job: three to six is normal. If the work needs only one agent or none, say so and stop: a team costs more than it gives there.
 

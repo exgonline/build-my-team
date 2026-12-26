@@ -84,7 +84,7 @@ def check_shape(plan: dict) -> list[str]:
     """Problems with types and missing fields. The other checks need a plan that passes this one."""
     problems = []
     if not is_slug(plan.get("name")):
-        problems.append(f"name: use lower case words joined by hyphens, at most {MAX_SLUG} characters, such as 'hill-farm'")
+        problems.append(f"name: use lower case words joined by hyphens, at most {MAX_SLUG} characters, such as 'bakery-marketing'")
     for field in ("purpose", "owner"):
         if not is_text(plan.get(field)):
             problems.append(f"{field}: is missing")

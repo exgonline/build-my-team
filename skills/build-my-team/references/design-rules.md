@@ -10,7 +10,7 @@ These rules come from running agent teams on real work. Each one is there becaus
 
 **One owner for each piece of work.** Two makers in the same files overwrite each other. If you can't say who owns something, the roles are wrong.
 
-**Roles follow the work, not job titles.** "Checks doses and withdrawal dates" is a role. "Senior farm consultant" is a costume. Add a role only when it needs other knowledge, other tools, or an independent eye.
+**Roles follow the work, not job titles.** "Checks doses and withdrawal dates" is a role. "Senior agriculture consultant" is a costume. Add a role only when it needs other knowledge, other tools, or an independent eye.
 
 **The owner's decisions are a list.** Write down what only the person may do. Think of money, anything sent or published, deleting, contracts, people, safety and passwords. What is not on the list, the lead may decide.
 

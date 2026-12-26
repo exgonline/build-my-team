@@ -21,12 +21,12 @@ from render import render_team  # noqa: E402
 EXAMPLES = sorted((SKILL / "examples").glob("*.json"))
 
 
-def example(name="farm"):
+def example(name="agriculture"):
     """An example plan, built for Claude Code"""
     return {**json.loads((SKILL / "examples" / f"{name}.json").read_text(encoding="utf-8")), "ai_tools": ["claude"]}
 
 
-def changed(change, name="farm"):
+def changed(change, name="agriculture"):
     plan = copy.deepcopy(example(name))
     change(plan)
     return plan
@@ -103,10 +103,10 @@ class Text(unittest.TestCase):
             plan["owner"] = 'the "boss"'
             plan["roles"][1].update(title='Plans: "A" | B', when="Use for: x\n---\nname: evil {braces}")
         files = render_team(changed(change))
-        agent = files[".claude/agents/farm-team-season-planner.md"]
+        agent = files[".claude/agents/agriculture-team-season-planner.md"]
         self.assertEqual(set(front_matter(agent)), {"name", "description", "tools", "model"})
-        self.assertEqual(front_matter(agent)["name"], "farm-team-season-planner")
-        chart = files["team/farm-team/TEAM.md"].split("```")[1]
+        self.assertEqual(front_matter(agent)["name"], "agriculture-team-season-planner")
+        chart = files["team/agriculture-team/TEAM.md"].split("```")[1]
         for line in chart.splitlines():
             self.assertIn(line.count('"'), (0, 2, 4), line)
 
@@ -124,7 +124,7 @@ class Text(unittest.TestCase):
 
     def test_money_and_commands_survive_in_the_lead_skill(self):
         plan = changed(lambda p: p["owner_only"].extend(["Spend more than $50", "Use $ARGUMENTS or ${HOME}", "Run !`date`", "Run ```! date ```"]))
-        text = render_team(plan)[".claude/skills/farm-team/SKILL.md"]
+        text = render_team(plan)[".claude/skills/agriculture-team/SKILL.md"]
         self.assertIn("Spend more than $ 50", text)
         self.assertNotRegex(text, r"\$[\w{]|!`|`!")
 
@@ -139,10 +139,10 @@ class Text(unittest.TestCase):
         for path in EXAMPLES:
             for name, text in render_team(json.loads(path.read_text(encoding="utf-8"))).items():
                 self.assertNotIn("-team team", text, name)
-        self.assertIn("# The hill-farm team", render_team({**example(), "name": "hill-farm"})["team/hill-farm/TEAM.md"])
+        self.assertIn("# The crop-planning team", render_team({**example(), "name": "crop-planning"})["team/crop-planning/TEAM.md"])
 
     def test_open_questions_reach_the_facts_file(self):
-        self.assertIn("- Country and region of the farm", render_team(example())["team/farm-team/FACTS.md"])
+        self.assertIn("- Country and region of the business", render_team(example())["team/agriculture-team/FACTS.md"])
 
 
 class OtherTools(unittest.TestCase):
@@ -152,22 +152,22 @@ class OtherTools(unittest.TestCase):
         return render_team({**example(), "ai_tools": list(keys), **more})
 
     def test_without_a_choice_any_ai_can_follow_the_team(self):
-        plan = json.loads((SKILL / "examples" / "farm.json").read_text(encoding="utf-8"))
+        plan = json.loads((SKILL / "examples" / "agriculture.json").read_text(encoding="utf-8"))
         files = render_team(plan)
-        self.assertTrue(all(name.startswith(("team/farm-team/", ".agents/skills/farm-team/")) for name in files), files.keys())
-        lead = files[".agents/skills/farm-team/SKILL.md"]
-        self.assertIn("team/farm-team/roles/", lead)
+        self.assertTrue(all(name.startswith(("team/agriculture-team/", ".agents/skills/agriculture-team/")) for name in files), files.keys())
+        lead = files[".agents/skills/agriculture-team/SKILL.md"]
+        self.assertIn("team/agriculture-team/roles/", lead)
         self.assertIn("If you cannot start agents", lead)
-        self.assertTrue(files["team/farm-team/roles/record-keeper.md"].startswith("# Record keeper"))
-        self.assertIn("Read .agents/skills/farm-team/SKILL.md and lead the team", files["team/farm-team/TEAM.md"])
+        self.assertTrue(files["team/agriculture-team/roles/record-keeper.md"].startswith("# Record keeper"))
+        self.assertIn("Read .agents/skills/agriculture-team/SKILL.md and lead the team", files["team/agriculture-team/TEAM.md"])
         for name, text in files.items():
             self.assertNotRegex(text, r"(?i)claude|opus|sonnet|haiku|gpt|gemini", name)
 
     def test_every_tool_gets_the_same_instructions(self):
         files = self.files("claude", "codex", "opencode", "copilot", "any")
-        page = files["team/farm-team/roles/safety-checker.md"]
-        for place in (".claude/agents/farm-team-safety-checker.md", ".opencode/agents/farm-team-safety-checker.md",
-                      ".codex/agents/farm-team-safety-checker.toml", ".github/agents/farm-team-safety-checker.agent.md"):
+        page = files["team/agriculture-team/roles/safety-checker.md"]
+        for place in (".claude/agents/agriculture-team-safety-checker.md", ".opencode/agents/agriculture-team-safety-checker.md",
+                      ".codex/agents/agriculture-team-safety-checker.toml", ".github/agents/agriculture-team-safety-checker.agent.md"):
             self.assertIn(page, files[place], place)
 
     def test_codex_files_are_valid_toml(self):
@@ -196,34 +196,34 @@ class OtherTools(unittest.TestCase):
 
     def test_the_lead_names_a_page_that_exists(self):
         files = self.files("any")
-        self.assertIn("such as `season-planner.md` for `farm-team-season-planner`", files[".agents/skills/farm-team/SKILL.md"])
-        self.assertIn("team/farm-team/roles/season-planner.md", files)
+        self.assertIn("such as `season-planner.md` for `agriculture-team-season-planner`", files[".agents/skills/agriculture-team/SKILL.md"])
+        self.assertIn("team/agriculture-team/roles/season-planner.md", files)
 
     def test_a_long_purpose_fits_the_skill_header(self):
         files = self.files("any", purpose="word " * 400)
-        self.assertLess(len(front_matter(files[".agents/skills/farm-team/SKILL.md"])["description"]), 1024)
+        self.assertLess(len(front_matter(files[".agents/skills/agriculture-team/SKILL.md"])["description"]), 1024)
 
     def test_adding_a_tool_later_keeps_what_was_there(self):
         with tempfile.TemporaryDirectory() as folder:
             build_team.build({**example(), "ai_tools": ["claude"]}, Path(folder), False)
             results = build_team.build({**example(), "ai_tools": ["claude", "codex"]}, Path(folder), False)
             self.assertNotIn("left over", {action for action, *_ in results})
-            self.assertTrue((Path(folder) / ".codex/agents/farm-team-record-keeper.toml").exists())
-            self.assertTrue((Path(folder) / ".claude/agents/farm-team-record-keeper.md").exists())
+            self.assertTrue((Path(folder) / ".codex/agents/agriculture-team-record-keeper.toml").exists())
+            self.assertTrue((Path(folder) / ".claude/agents/agriculture-team-record-keeper.md").exists())
 
     def test_a_reviewer_cannot_edit_in_opencode_and_copilot(self):
         files = self.files("opencode", "copilot")
-        reviewer = front_matter(files[".opencode/agents/farm-team-safety-checker.md"])
+        reviewer = front_matter(files[".opencode/agents/agriculture-team-safety-checker.md"])
         denied = {rule["action"] for rule in reviewer["permissions"] if rule["effect"] == "deny"}
         self.assertEqual(denied, {"edit", "shell", "subagent"})
         self.assertEqual(reviewer["mode"], "subagent")
-        self.assertEqual(front_matter(files[".github/agents/farm-team-safety-checker.agent.md"])["tools"], ["read", "search", "web"])
+        self.assertEqual(front_matter(files[".github/agents/agriculture-team-safety-checker.agent.md"])["tools"], ["read", "search", "web"])
 
     def test_a_model_is_named_only_when_the_plan_names_it(self):
         files = self.files("codex", "opencode", models={"opencode": {"high": "some/model"}})
-        self.assertEqual(front_matter(files[".opencode/agents/farm-team-safety-checker.md"])["model"], "some/model")
-        self.assertNotIn("model", front_matter(files[".opencode/agents/farm-team-record-keeper.md"]))
-        self.assertNotIn("\nmodel =", files[".codex/agents/farm-team-safety-checker.toml"])
+        self.assertEqual(front_matter(files[".opencode/agents/agriculture-team-safety-checker.md"])["model"], "some/model")
+        self.assertNotIn("model", front_matter(files[".opencode/agents/agriculture-team-record-keeper.md"]))
+        self.assertNotIn("\nmodel =", files[".codex/agents/agriculture-team-safety-checker.toml"])
 
     def test_wrong_choices_are_refused(self):
         for bad in ([], ["chatbot"], "claude", ["any", "any"], [1], None):
@@ -239,7 +239,7 @@ class Build(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
-        self.agent = self.root / ".claude/agents/farm-team-season-planner.md"
+        self.agent = self.root / ".claude/agents/agriculture-team-season-planner.md"
 
     def build(self, plan=None, dry_run=False):
         return {name: action for action, name, _ in build_team.build(plan or example(), self.root, dry_run)}
@@ -256,8 +256,8 @@ class Build(unittest.TestCase):
         self.build()
         self.agent.write_text("mine", encoding="utf-8")
         actions = self.build(changed(lambda p: p["rules"].append("A new rule.") or p["roles"][1].update(mission="New mission.")))
-        self.assertEqual(actions["team/farm-team/TEAM.md"], "update")
-        self.assertEqual(actions[".claude/agents/farm-team-season-planner.md"], "edited")
+        self.assertEqual(actions["team/agriculture-team/TEAM.md"], "update")
+        self.assertEqual(actions[".claude/agents/agriculture-team-season-planner.md"], "edited")
         self.assertEqual(self.agent.read_text(encoding="utf-8"), "mine")
         self.assertIn("New mission.", Path(f"{self.agent}.new").read_text(encoding="utf-8"))
 
@@ -270,7 +270,7 @@ class Build(unittest.TestCase):
 
     def test_the_teams_own_notes_are_never_replaced(self):
         self.build()
-        now = self.root / "team/farm-team/NOW.md"
+        now = self.root / "team/agriculture-team/NOW.md"
         now.write_text("our notes", encoding="utf-8")
         self.build(changed(lambda p: p.update(first_jobs=[])))
         self.assertEqual(now.read_text(encoding="utf-8"), "our notes")
@@ -280,7 +280,7 @@ class Build(unittest.TestCase):
         def drop(plan):
             plan["roles"] = [role for role in plan["roles"] if role["id"] != "season-planner"]
         actions = self.build(changed(drop))
-        self.assertEqual(actions[".claude/agents/farm-team-season-planner.md"], "left over")
+        self.assertEqual(actions[".claude/agents/agriculture-team-season-planner.md"], "left over")
         self.assertTrue(self.agent.exists())
 
     def test_a_link_out_of_the_project_is_refused_before_anything_is_written(self):
@@ -307,11 +307,11 @@ class Build(unittest.TestCase):
 
     def test_text_that_cannot_be_saved_changes_nothing(self):
         self.build()
-        team = self.root / "team/farm-team/TEAM.md"
+        team = self.root / "team/agriculture-team/TEAM.md"
         before = team.read_text(encoding="utf-8")
         plan = self.root / "bad.json"
         plan.write_text(json.dumps(example()), encoding="utf-8")
-        files = {"team/farm-team/TEAM.md": "changed", "team/farm-team/last.md": "bad \ud800 x"}
+        files = {"team/agriculture-team/TEAM.md": "changed", "team/agriculture-team/last.md": "bad \ud800 x"}
         with mock.patch.object(build_team, "render_team", return_value=files), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(build_team.main(["build", str(plan), "--into", str(self.root)]), 2)
@@ -325,30 +325,30 @@ class Build(unittest.TestCase):
                 os.symlink(Path(outside) / "x", f"{self.agent}.new")
             except OSError:
                 self.skipTest("links are not allowed here")
-            before = (self.root / "team/farm-team/TEAM.md").read_text(encoding="utf-8")
+            before = (self.root / "team/agriculture-team/TEAM.md").read_text(encoding="utf-8")
             with contextlib.suppress(build_team.PlanError):
                 self.build(changed(lambda p: p["rules"].append("New.")))
                 before = None
             self.assertEqual(os.listdir(outside), [])
             if before is not None:
-                self.assertEqual((self.root / "team/farm-team/TEAM.md").read_text(encoding="utf-8"), before)
+                self.assertEqual((self.root / "team/agriculture-team/TEAM.md").read_text(encoding="utf-8"), before)
 
     def test_the_teams_own_plan_can_be_edited_and_built(self):
         self.build()
-        plan = self.root / "team/farm-team/team.json"
+        plan = self.root / "team/agriculture-team/team.json"
         for indent in (4, None):
             plan.write_text("\ufeff" + json.dumps(changed(lambda p: p["rules"].append(f"Rule {indent}.")), indent=indent), encoding="utf-8")
             actions = self.build(build_team.load_plan(plan))
-            self.assertEqual(actions["team/farm-team/team.json"], "same")
-            self.assertEqual(actions["team/farm-team/TEAM.md"], "update")
+            self.assertEqual(actions["team/agriculture-team/team.json"], "same")
+            self.assertEqual(actions["team/agriculture-team/TEAM.md"], "update")
         self.assertEqual(list(self.root.rglob("*.new*")), [])
 
     def test_the_list_of_files_never_writes_through_a_link(self):
         other = self.root / "package.json"
         other.write_text("{}", encoding="utf-8")
-        (self.root / "team/farm-team").mkdir(parents=True)
+        (self.root / "team/agriculture-team").mkdir(parents=True)
         try:
-            os.symlink(other, self.root / "team/farm-team/.built.json")
+            os.symlink(other, self.root / "team/agriculture-team/.built.json")
         except OSError:
             self.skipTest("links are not allowed here")
         self.build()
