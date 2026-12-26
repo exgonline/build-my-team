@@ -1,6 +1,7 @@
 {
   "name": "marketing-team",
   "purpose": "Bring a small company the right customers with honest campaigns, and learn which ones work.",
+  "why_this_size": "Finding facts, writing and reading the figures need different care, and a claim that nobody checked can cost trust. For one text a week, one AI and a checker is enough.",
   "owner": "the business owner",
   "owner_only": [
     "Publish or send anything",

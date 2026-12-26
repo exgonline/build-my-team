@@ -1,6 +1,7 @@
 {
   "name": "app-team",
   "purpose": "Build and look after a small web application that real customers use every day.",
+  "why_this_size": "Server and browser work can go on side by side, and customers rely on it every day, so somebody else checks each change. A single small app without live customers needs only one AI and a checker.",
   "owner": "the product owner",
   "owner_only": [
     "Release to customers",
@@ -50,7 +51,15 @@
         "The whole test suite passes"
       ],
       "reviewed_by": "code-reviewer",
-      "tier": "standard"
+      "tier": "standard",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Write",
+        "Edit",
+        "Bash"
+      ]
     },
     {
       "id": "front-end",
@@ -71,7 +80,15 @@
         "Tests pass"
       ],
       "reviewed_by": "code-reviewer",
-      "tier": "standard"
+      "tier": "standard",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Write",
+        "Edit",
+        "Bash"
+      ]
     },
     {
       "id": "code-reviewer",

@@ -1,0 +1,70 @@
+{
+  "name": "club-newsletter",
+  "purpose": "Write the monthly newsletter of a sports club from the notes that members send in.",
+  "why_this_size": "It is one kind of work, so one AI can do it. A wrong date or a private detail in print would upset people, so somebody else checks each issue.",
+  "owner": "the editor",
+  "owner_only": [
+    "Send or publish an issue",
+    "Decide whether a name or a photo of a person may be used",
+    "Leave out something a member sent in"
+  ],
+  "private": [
+    "Member list and contact details in `members/`",
+    "Anything a member wrote about health, money or family"
+  ],
+  "originals": [
+    "The notes as they came in, in `inbox/`"
+  ],
+  "rules": [
+    "Every date, time, place and name comes from a note. If two notes disagree, ask.",
+    "Never name a child in full."
+  ],
+  "roles": [
+    {
+      "id": "lead",
+      "title": "Newsletter writer",
+      "kind": "lead",
+      "mission": "Turn the notes into one friendly issue of at most two pages.",
+      "owns": [
+        "The draft of each issue, in `issues/`"
+      ],
+      "does": [
+        "Put what members must do or know this month at the top",
+        "List every note that was not used, and why"
+      ],
+      "never": [
+        "Fill a gap in a note with something that sounds right"
+      ],
+      "done_when": [
+        "Every note is used or on the list of unused notes",
+        "Every date has its day of the week, and the two agree"
+      ]
+    },
+    {
+      "id": "fact-checker",
+      "title": "Fact checker",
+      "kind": "reviewer",
+      "mission": "Find what would be wrong or unkind in print.",
+      "when": "Use before an issue goes to the editor.",
+      "does": [
+        "Compare every date, time, place and name with the note it came from",
+        "Look for private details, and for names of children"
+      ],
+      "done_when": [
+        "Each date and name is marked as right, wrong or not in the notes"
+      ],
+      "tier": "standard"
+    }
+  ],
+  "first_jobs": [
+    {
+      "title": "Write this month's issue from the notes in the inbox",
+      "role": "lead",
+      "done_when": "The editor has a draft, the list of unused notes and the open questions"
+    }
+  ],
+  "open_questions": [
+    "The day the newsletter must go out",
+    "Who may be named, and who has asked not to be"
+  ]
+}

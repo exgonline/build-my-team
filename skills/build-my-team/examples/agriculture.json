@@ -1,6 +1,7 @@
 {
   "name": "agriculture-team",
   "purpose": "Help a mixed agriculture business plan its season, keep its records in order and never miss an important date.",
+  "why_this_size": "Plans, records and costs are different work with different sources, and a mistake in a dose or a date can hurt people or animals. For the records alone, one AI and a checker is enough.",
   "owner": "the farmer",
   "owner_only": [
     "Anything about a sick or injured animal: call the vet",

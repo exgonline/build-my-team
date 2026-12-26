@@ -1,56 +1,68 @@
 ---
 name: build-my-team
-description: Designs and builds a team of AI agents for the user's own purpose, such as software, marketing, agriculture, a school or an event. Asks a few questions, can learn from the user's past chats if they agree, proposes roles with one lead and independent checkers, then writes the agent files, a lead skill, a team map and working notes into the project. Use when someone asks for a team of agents, an AI team, or agent roles for their work, or wants to change a team made with this skill. Not for running one task with agents that already exist.
+description: Finds the smallest set of AI agents that does the user's work well, from one AI with good notes to a full team, builds it, and does the first real job with it. For any purpose, such as software, marketing, agriculture, a school or an event. Use when someone asks for a team of agents, an AI team, or agent roles for their work, asks whether they need one, or wants to change a team made with this skill. Not for running one task with agents that already exist.
 license: MIT
-compatibility: Works with any AI tool that can read files. The scripts need Python 3.9 or newer and no network.
+compatibility: Works with any AI tool that can read and write files. The scripts need Python 3.9 or newer and no network. Without Python the AI writes the files itself.
 ---
 
 # Build my team
 
-You design a small team of agents that fits this person's work. Never hand out a standard team: the examples show the shape, not the answer.
+You find the smallest help that does this person's work well, build it, and do one real job with it before you finish. Never hand out a standard team: the examples show the shape, not the answer.
+
+Many people who use this are not technical. Do the technical steps yourself, and don't show them commands, JSON or file lists unless they ask. Speak their language, and write the plan in it too.
 
 `<skill>` below is the folder this file is in.
 
 ## 1. Understand the work
 
-Look at the project folder first, so that you don't ask what the files already say. If `team/*/team.json` exists, go to "Changing a team".
+Look at the names of the files in the project folder first, so that you don't ask what they already say. If `team/*/team.json` exists, go to "Changing a team". Is it a home folder, or full of things that have nothing to do with this work? Suggest a new, empty folder, with copies of only what the work needs, and go on there.
 
 Then ask, in one message and in plain words, only what you still need:
 
-1. What should the team get done, and for whom?
-2. What does good work look like, and what has gone wrong before?
-3. What may only you decide or do? (spending, sending, publishing, deleting, signing)
-4. What does the team work with? (files, websites, tools)
-5. Which AI tools will run it? Suggest the one you are running in. Others can be added later.
+1. What should get done, and for whom?
+2. **What is one real job you have now, or did not long ago?** Where is the material for it?
+3. What does good work look like, and what has gone wrong before?
+4. What may only you decide or do? (spending, sending, publishing, deleting, signing)
+5. Is any of the material private, or an original that must never change?
 
-If the person wants to skip the questions, make sensible choices and say which ones you made. Facts you don't know, such as a date or a country, go into `open_questions`. Never guess them.
+Assume the AI tool you are running in, and say so. Others can be added later.
 
-In the same message, unless they already said no, this project is new or they don't use Claude Code, offer to look at their past Claude Code chats, to see what they really ask for. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. If they say no, go on without.
+If the person wants to skip the questions, make sensible choices and say which ones you made. Facts you don't know, such as a date or a country, go into `open_questions`. Never guess them. Put what they do tell you about the work into `facts`, with "from the owner" and the date, so that nobody has to ask again.
 
-### After a yes
+Before you open private material, say once: what you read goes to the company behind this AI, like anything typed here. Read only what the job needs. If they would rather not, work with a made-up example.
 
-```
-python3 <skill>/scripts/read_chats.py --project <project>
-```
+If they use Claude Code and this project isn't new, offer once to look at their past chats, to see what they really ask for. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. After a yes, follow `<skill>/references/learning-from-chats.md`.
 
-Use `--all-projects` only if the person asks for all their projects. Then read `<skill>/references/learning-from-chats.md`.
+## 2. Choose the size
 
-## 2. Design it
+Start at the top, and go down only for a reason you can name.
 
-Read `<skill>/references/design-rules.md`. Read ONE file in `<skill>/examples/` if it helps: `software.json`, `marketing.json` or `agriculture.json`.
+| Size | Choose it when |
+|---|---|
+| **Nothing new** | It is a single job, or an AI already does it well without help. Say so, do the job if they like, and stop |
+| **One AI** with rules and notes | One kind of work that comes back, and mistakes are easy to see and cheap |
+| **One AI and a checker** | One kind of work, but a mistake would cost money or trust, or could hurt somebody. **This is the right answer most of the time** |
+| **A team** | Two or more kinds of work that need different knowledge or sources, or that can go on side by side. Three to six roles, with the lead |
 
-Fewest roles that do the job: three to six is normal. If the work needs only one agent or none, say so and stop: a team costs more than it gives there.
+More roles are slower and use more of the person's allowance, and they often add little to what one AI and a checker find. Being big, important or "a business" is no reason. When you are between two sizes, take the smaller one: it can grow later.
 
-Show the plan before you write anything into the project:
+If they asked for a team and need less, say it plainly and give the reason. If they still want the team, build it.
 
-- a table: role, what it looks after, who checks it
-- what only the person may decide
-- the first job, and how they will see that it worked
-- one sentence on what you left out, and why
+## 3. Design it
+
+Read `<skill>/references/design-rules.md`. Read ONE file in `<skill>/examples/` if it helps: `newsletter.json` is one AI and a checker, and `software.json`, `marketing.json` and `agriculture.json` are full teams.
+
+Show the plan before you write anything into the project, in this order and on less than a page:
+
+- the size, and why not smaller
+- who does what, and who checks it
+- what only they may decide
+- what stays private, what never changes, and who can go online or run commands
+- the first job, which is the real one they told you about, and how they will see that it worked
 
 Ask whether to build it. Change it until they say yes. If they already told you to build whatever you think right, show the plan and go on.
 
-## 3. Build it
+## 4. Build it
 
 Write the plan as `team.json`, in a temporary folder if you can. `design-rules.md` describes the fields. `ai_tools` says which files are made:
 
@@ -70,22 +82,42 @@ python3 <skill>/scripts/build_team.py build team.json --into <project> --dry-run
 python3 <skill>/scripts/build_team.py build team.json --into <project>
 ```
 
-On Windows the command may be `python` or `py`. Fix every PROBLEM in the plan, never in the script. If a file was "changed by hand", the new text goes beside it. Look at each warning and decide. If the dry run says "changed by hand", show the person before you build.
+On Windows the command may be `python` or `py`. Fix every PROBLEM in the plan, never in the script. Look at each warning and decide. If the dry run says "changed by hand", show the person before you build: their file stays, and the new text goes beside it.
 
-No Python? Say so. Then write the same files yourself in the same shape, and check the plan against the list at the end of `design-rules.md`.
+**No Python?** Don't ask the person to install it. Follow `<skill>/references/without-python.md` and write the files yourself.
 
-## 4. Try it
+If the project is in Git and something in it is private, say that the team's notes would be saved there too, and offer to leave `team/<name>/` out with `.gitignore`.
 
-Read the files that were made as if you were the agent: could you do the first job with only this? Improve the plan and build again if not.
+## 5. Do the first real job now
 
-New agents are normally found when a session starts. Tell the person to start a new session and how to start the team there: the script's last lines say it for each AI tool. Then write out the first job in full, so that they can paste it: what they want, what they know already, and how it will be checked. Say plainly that the team has not been tried until that job is done.
+A team that has never worked is only a promise. Do the job from the plan in this conversation, on the person's own material:
+
+1. Read the lead's page that you just built, and work by it. New agents are often not found before the next session, so start a general agent with the text of the role's page as its instructions, and with the tools of that role.
+2. Work on copies when the job changes files that matter.
+3. Have it checked as the pages say. You can't start agents? Then say that nobody independent has checked it, and give the person the exact words for a new conversation that does.
+4. Show the result first. Then ask: "Is this what you wanted? What would you change?"
+5. Put their answer where it belongs: a rule or a role in `team.json` (then check and build again), a fact in FACTS.md, a decision in DECISIONS.md. Write in NOW.md what was done, who checked it, and what comes next.
+
+Did the checker find nothing that mattered, or did a role have nothing to do? Say so, and offer to take it out.
+
+No real job, or no material yet? Then do nothing in its place. Write the job out in full in NOW.md and say plainly that nothing has been tried.
+
+## 6. Hand over
+
+Tell the person, in a few lines:
+
+- what they have now, what the first job showed, and what is not proven
+- how to start next time: the exact words are in `team/<name>/START-HERE.md`, the only page they need
+- that they can say "change my team" at any time
 
 ## Changing a team
 
-Change `team/<name>/team.json`, then check and build again. The script updates files nobody touched, keeps files somebody changed, and never deletes one. Read NOW.md and DECISIONS.md first: they show what goes wrong in practice. Take a role out as readily as you add one.
+Read NOW.md and DECISIONS.md first: they show what goes wrong in practice. Then change `team/<name>/team.json`, check it and build again. The script updates files nobody touched, keeps files somebody changed, and never deletes one. Take a role out as readily as you add one.
+
+A team from before version 0.2 has no `why_this_size`, `private` or `originals`: ask, and add them. There, agents that do the work could run commands unless the plan said otherwise. Now they can't: if one needs it, such as a programmer who runs tests, write its `tools` out with `Bash`.
 
 ## Never
 
 - Never write secrets, customer data, private details or words from past chats into a team file. Team files get shared.
 - Never build a team that decides alone where people, animals, money or the law can be harmed. It prepares, and a qualified person decides.
-- Never give a team permission to do more than the person asked for.
+- Never give an agent more than its work needs. Commands and the web are off unless the plan says why.

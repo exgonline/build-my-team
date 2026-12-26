@@ -1,28 +1,60 @@
 # Build my team
 
-**A skill that designs a team of AI agents for your work, and builds it.** It isn't tied to one AI model or one AI tool.
+**Tell your AI what you do. It works out the smallest help that does the job well, builds it, and does your first real job with it.** For any AI tool that can work with files, and any AI model.
 
-Tell it what you do: software, marketing, agriculture, a school play. It asks a few questions, proposes a small team and, after your yes, writes the files. You then talk to one lead, who gives the work to the others and has it checked.
+It may be one AI with good notes, one AI with a separate checker, or a small team. You get the smallest one that works, and you hear why.
+
+## Start in one minute
+
+You need an AI tool that works with files on your computer, such as Claude Code, Codex, OpenCode or GitHub Copilot. Make a new, empty folder, open the tool in it, and paste this:
+
+> Get the folder skills/build-my-team from https://github.com/exgonline/build-my-team, read its SKILL.md and follow it. Ask me before you install anything. I need help with: **(say what you do)**
+
+That is all. No commands to learn. To have the skill ready in every project, [install it](#install).
 
 ```mermaid
 flowchart LR
-  you(["You"]) <--> lead["Lead"]
-  lead --> a["Maker"] & b["Maker"]
-  a & b --> check["Independent checker"]
+  you(["You"]) <--> lead["The AI you talk to"]
+  lead --> a["Writer"] & b["Researcher"]
+  a & b --> check["Separate checker"]
   check --> lead
   lead <--> notes[("Shared notes")]
 ```
 
-**Contents:** [What you get](#what-you-get) · [Which AI tools](#which-ai-tools-it-works-with) · [Install](#install) · [Build a team](#build-your-first-team) · [Use it](#use-your-team) · [Change it](#change-your-team) · [Past chats](#let-it-learn-from-your-past-chats) · [By hand](#use-the-builder-by-hand) · [Problems](#if-something-doesnt-work) · [Limits](#good-to-know)
+**Contents:** [What you get](#what-you-get) · [Which AI tools](#which-ai-tools-it-works-with) · [Install](#install) · [Build it](#build-your-first-team) · [Use it](#use-your-team) · [Change or remove it](#change-or-remove-your-team) · [Private data](#your-private-data) · [Past chats](#let-it-learn-from-your-past-chats) · [By hand](#use-the-builder-by-hand) · [Problems](#if-something-doesnt-work) · [Limits](#good-to-know)
 
 ## What you get
 
-- **A lead** you talk to. It plans, hands out jobs and tells you the result in plain words.
-- **Usually three to six roles**, each with its own area. Nobody checks their own work.
+- **One AI to talk to.** It does the work or hands it out, and tells you the result in plain words.
+- **A second pair of eyes** when a mistake would matter. Nobody checks their own work.
 - **A list of what only you decide**, such as spending, publishing and deleting.
 - **Notes that last** from one conversation to the next: the facts, what is going on now, and what was decided and why.
+- **One page for you**, `START-HERE.md`: how to start, what to say, and how to remove it all.
 
 Everything is plain text in your project. You can read it, change it and share it.
+
+### Which size?
+
+| Your work | What it builds |
+|---|---|
+| A single job | Nothing. It says so, and can just do the job |
+| One kind of work, and mistakes are easy to see | One AI with rules and notes |
+| One kind of work, but a mistake would cost money or trust | One AI and a checker |
+| Several kinds of work that need different knowledge | A team of three to six |
+
+### What a plan looks like
+
+You see something like this, and nothing is built before you say yes:
+
+> **One AI and a checker.** Your newsletter is one kind of work, so a team would only be slower. A wrong date in print would upset people, so a second AI checks every issue.
+>
+> - **Writer:** turns the notes in `inbox/` into one issue
+> - **Fact checker:** compares each date, time and name with the notes, and changes nothing
+> - **Only you:** send the issue, and decide which names and photos may be used
+> - **Private:** the member list. **Never changed:** the notes in `inbox/`. **Online or running commands:** nobody
+> - **First job:** this month's issue. You get a draft, a list of unused notes and the open questions
+>
+> Shall I build it, and write this month's issue with it?
 
 ## Which AI tools it works with
 
@@ -40,7 +72,9 @@ Your AI tool must be able to read and write files in a folder. A chat website wi
 
 ## Install
 
-You need **Python 3.9 or newer**. Nothing else is installed, and the scripts never go online.
+You can skip this if you [paste the sentence above](#start-in-one-minute). Installing makes the skill ready in all your projects.
+
+With **Python 3.9 or newer** the files are made by a script, which is quicker and checks the plan for mistakes. Without Python, your AI writes the same files itself. Nothing else is needed, and the scripts never go online.
 
 ### Claude Code
 
@@ -75,7 +109,7 @@ No Git? Choose **Code**, then **Download ZIP** on this page, and copy the folder
 
 Put the folder `skills/build-my-team` somewhere your AI can read it, and say:
 
-> Read build-my-team/SKILL.md and follow it. I want a team for ...
+> Read build-my-team/SKILL.md and follow it. I need help with ...
 
 ### Check that it is there
 
@@ -90,43 +124,45 @@ Teams you already built keep working without the skill.
 
 ## Build your first team
 
-1. **Open your AI tool in the folder of your project.** An empty folder is fine.
+1. **Open your AI tool in a folder for this work.** A new, empty folder is best. Copy in only what the work needs.
 2. **Say what you need**, in your own words:
 
    > Build me a team to run the marketing of my bakery
 
-3. **Answer the questions.** What should the team get done? What does good work look like? What may only you decide? What does it work with, and in which AI tools? You can skip any of them: it then makes sensible choices and tells you which.
-4. **Look at the plan.** You see each role, who checks whom, what stays yours, and the first job. Ask for changes until it is right. Nothing is written into your project before you say yes.
-5. **Start a new session**, so that your tool finds the new agents.
+3. **Answer a few questions.** What should get done? What is one real job you have now? What does good work look like? What may only you decide? What is private? You can skip any of them: it then makes sensible choices and tells you which.
+4. **Look at the plan.** Ask for changes until it is right. Nothing is written into your project before you say yes.
+5. **See it work.** It does your first real job straight away. Say what you would change, and it writes that down for next time.
+6. **Next time**, open the folder and do what `team/<name>/START-HERE.md` says.
 
 More ways to ask:
 
-> Build me a team for a small web shop: one developer, me, and too many bugs
+> Help me with a small web shop: one developer, me, and too many bugs
 
 > I run a mixed agriculture business. Build a team for the records, the season plan and the costs
 
 > Do I need a team for this at all?
 
-The last one is a fair question. For small work the answer can be no.
+The last one is a fair question. Often the answer is no.
 
 ## Use your team
 
-Start the lead as shown in [the table](#which-ai-tools-it-works-with), then ask for what you want:
+Start it as shown in [the table](#which-ai-tools-it-works-with), then ask for what you want:
 
 > Plan next week's posts. The new rye bread comes out on Thursday.
 
-The lead gives out the work, has it checked, and comes back with the result, what isn't proven and what it needs from you. You don't have to know who does what.
+It does the work or gives it out, has it checked, and comes back with the result, what isn't proven and what it needs from you. You don't have to know who does what.
 
 These files are made in your project:
 
 | File | What it is for |
 |---|---|
+| `team/<name>/START-HERE.md` | **The page for you.** How to start, what to say, how to remove it |
 | `team/<name>/TEAM.md` | Who does what, the rules, and what only you decide |
 | `team/<name>/FACTS.md` | What the team knows, and its open questions |
 | `team/<name>/NOW.md` | What is going on, and who checked what |
 | `team/<name>/DECISIONS.md` | What was decided, and why |
 | `team/<name>/team.json` | The plan everything is made from |
-| The lead and the roles | In the folders your AI tool looks in |
+| The pages for the AIs | In the folders your AI tool looks in |
 
 **Good habits**
 
@@ -134,7 +170,7 @@ These files are made in your project:
 - Correct the team when it is wrong, and ask it to write that down.
 - After a few weeks ask: "Which role did we not need?"
 
-## Change your team
+## Change or remove your team
 
 Ask for it, in a session where the skill is installed:
 
@@ -143,6 +179,8 @@ Ask for it, in a session where the skill is installed:
 > Make my team work in Codex as well
 
 Files that you changed by hand are kept, and the new text is put beside them as a `.new` file. Nothing is ever deleted: if a role goes, you are told which file you can remove.
+
+**To remove a team**, delete the files listed at the end of its `START-HERE.md`. Your own work stays.
 
 ### Choose the models
 
@@ -157,9 +195,17 @@ Most people can skip this. In `team.json` each role has a `tier`: `high` for har
 
 Use the names your own tool uses. Without `models`, agents use the model of your conversation, or in Claude Code the fitting one of its three. Then build again.
 
+## Your private data
+
+- **What your AI reads goes to the company behind it**, like anything you type. If something must never leave your computer, keep it out of the folder.
+- **Say what is private and what must not change.** Every page the AI works by then says so.
+- **Nobody runs commands or goes online by default.** The plan shows you who may, and why.
+- **The team's notes are ordinary files.** If you share the folder or put it in Git, the notes go with it.
+- These are instructions to an AI, not locks. Keep a copy of files you can't lose.
+
 ## Let it learn from your past chats
 
-If you say yes, the skill looks at what you asked in this project over the last 90 days. That shows which experts you need, and what keeps going wrong.
+If you say yes, the skill looks at what you asked in this project over the last 90 days. That shows what help you need, and what keeps going wrong.
 
 - **It never does this without asking.**
 - It reads only what you typed, not the answers and not your files.
@@ -175,7 +221,7 @@ python3 skills/build-my-team/scripts/read_chats.py --project /path/to/your/proje
 
 ## Use the builder by hand
 
-You don't need an AI to build the files. Copy one of the [example plans](skills/build-my-team/examples) (software, marketing or agriculture), change it, and run:
+You don't need an AI to build the files. Copy one of the [example plans](skills/build-my-team/examples) (a newsletter, software, marketing or agriculture), change it, and run:
 
 ```bash
 python3 skills/build-my-team/scripts/build_team.py check my-plan.json
@@ -190,19 +236,19 @@ python3 skills/build-my-team/scripts/build_team.py build my-plan.json --into /pa
 | What you see | What to do |
 |---|---|
 | The tool doesn't know the skill or the team | Start a new session, in the folder where the team was built |
-| `python3` is not found | On Windows try `python` or `py`. Without Python your AI can still write the files itself |
+| `python3` is not found | You don't need it. Your AI can write the files itself. On Windows, `python` or `py` may work |
 | `PROBLEM ...` | The plan has a mistake. The line says where. Nothing was written |
 | "changed by hand, kept" | You edited that file. Compare it with the `.new` file beside it |
-| Codex finds the lead but not the agents | Codex loads a project's agents only after you mark the project as trusted. Say yes when it asks, then start a new session |
+| Codex finds the lead but not the agents | Codex uses a project's agents only after you say that you trust the project. Say yes when it asks at the start, then begin a new session |
 | The agents don't start by themselves | Ask the lead: "Use the agents of the team for this" |
-| Your tool has no agents of its own | Build with `any`. The lead then does each role's work by its page, and asks you to open a new conversation for the check |
+| Your tool has no agents of its own | Build with `any`. The AI then does each role's work by its page, and asks you to open a new conversation for the check |
 
 Still stuck? [Open an issue](https://github.com/exgonline/build-my-team/issues). Leave out anything private.
 
 ## Good to know
 
 - **The limits are mostly instructions, not locks.** Where a tool allows it, a checker also gets no right to edit. In Codex, and with `any`, the limits are words only. Keep your tool's own permission questions switched on for anything that matters.
-- **A team costs more** of your allowance than one conversation. The skill tells you when you don't need one.
+- **More agents cost more.** In one small test, a team of three used about four times as much as one AI for the same job, and the result was as good. That is why you get the smallest size that works.
 - **Agents make mistakes.** Where people, animals, money or the law are at stake, a qualified person decides.
 - **Team files get shared.** Keep passwords and private details out of them.
 
@@ -212,7 +258,7 @@ Still stuck? [Open an issue](https://github.com/exgonline/build-my-team/issues).
 python3 -m unittest discover -s tests
 ```
 
-No packages are needed. To add an AI tool, write one function and one line in [formats.py](skills/build-my-team/scripts/formats.py), and a test. `SKILL.md` follows the open [Agent Skills](https://agentskills.io) format.
+No packages are needed. After a change to the pages in `render.py`, run `python3 skills/build-my-team/scripts/templates.py > skills/build-my-team/references/without-python.md`. To add an AI tool, write one function and one line in [formats.py](skills/build-my-team/scripts/formats.py), and a test. `SKILL.md` follows the open [Agent Skills](https://agentskills.io) format.
 
 ## Licence
 

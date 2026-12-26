@@ -5,7 +5,7 @@
     {
       "name": "build-my-team",
       "source": "./",
-      "description": "Designs and builds a team of AI agents for your own purpose."
+      "description": "Finds the smallest set of AI agents that does your work well, builds it, and does the first real job with it. For software, marketing, agriculture or anything else."
     }
   ]
 }

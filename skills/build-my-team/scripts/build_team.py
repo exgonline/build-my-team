@@ -21,13 +21,14 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 from formats import AI_TOOLS, TIERS, chosen_tools, start_lines  # noqa: E402
-from render import render_team, tidy  # noqa: E402
+from render import TOOLS as NORMAL_TOOLS, render_team, size, tidy  # noqa: E402
 
 SLUG = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")
 MAX_SLUG = 40
 KINDS = ("lead", "maker", "reviewer", "helper")
 WRITE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 TOOLS = {"Read", "Grep", "Glob", "Bash", "WebSearch", "WebFetch", "Skill", "TodoWrite"} | WRITE_TOOLS
+ONLINE = {"Bash", "WebSearch", "WebFetch"}
 MCP_TOOL = re.compile(r"mcp__[\w-]+")
 # Windows cannot make files with these names
 RESERVED = {"con", "prn", "aux", "nul", *(f"{port}{n}" for port in ("com", "lpt") for n in range(1, 10))}
@@ -91,7 +92,9 @@ def check_shape(plan: dict) -> list[str]:
     for field in ("owner_only", "rules"):
         if not is_text_list(plan.get(field)) or not plan[field]:
             problems.append(f"{field}: needs a list with at least one line of text")
-    for field in ("facts", "open_questions"):
+    if "why_this_size" in plan and not is_text(plan["why_this_size"]):
+        problems.append("why_this_size: must be a sentence")
+    for field in ("facts", "open_questions", "private", "originals"):
         if field in plan and not is_text_list(plan[field]):
             problems.append(f"{field}: must be a list of text")
     problems += check_ai_tools(plan)
@@ -142,6 +145,8 @@ def check_roles(plan: dict) -> list[str]:
             problems.append(f"{name}: say how anyone can tell the work is done (done_when)")
         if role["kind"] == "reviewer" and WRITE_TOOLS & set(role.get("tools", [])):
             problems.append(f"{name}: a reviewer reports and never changes the work, so take away Write and Edit")
+        if role["kind"] == "lead" and "reviewed_by" in role and by_id.get(role["reviewed_by"], {}).get("kind") != "reviewer":
+            problems.append(f"{name}: reviewed_by must name a role of kind 'reviewer'")
         if role["kind"] != "maker":
             continue
         reviewer = by_id.get(role.get("reviewed_by", ""))
@@ -160,9 +165,37 @@ def check_roles(plan: dict) -> list[str]:
     return problems
 
 
+def tools_of(role: dict) -> set[str]:
+    return set(role.get("tools") or NORMAL_TOOLS[role["kind"]])
+
+
+def reach(plan: dict) -> list[str]:
+    """What each agent can do beyond reading and writing files, so that the person can say no to it."""
+    agents = [role for role in plan["roles"] if role["kind"] != "lead"]
+    lists = {
+        "Can run commands on this computer": [role["id"] for role in agents if "Bash" in tools_of(role)],
+        "Can look things up online": [role["id"] for role in agents if tools_of(role) & {"WebSearch", "WebFetch"}],
+        "Can use a connected service": [role["id"] for role in agents if any(MCP_TOOL.fullmatch(tool) for tool in tools_of(role))],
+    }
+    lines = [f"{what}: {', '.join(ids) or 'nobody'}" for what, ids in lists.items()] if agents else []
+    return [*lines, "The lead is your own conversation: it can do what your AI tool lets it do"]
+
+
 def find_warnings(plan: dict) -> list[str]:
     roles = plan["roles"]
     warnings = []
+    if not plan.get("why_this_size"):
+        warnings.append("say in why_this_size why fewer agents would not do, or why no team is needed")
+    lead = next(role for role in roles if role["kind"] == "lead")
+    if size(plan) != "team" and not lead.get("done_when"):
+        warnings.append(f"{lead['id']}: does the work here, so say how anyone can tell that it is done (done_when)")
+    warnings += [f"{role['id']}: say what it does that isn't obvious (does)" for role in roles if role["kind"] != "lead" and not role.get("does")]
+    if plan.get("private"):
+        warnings += [
+            f"{role['id']}: can read private files and also go online. Take one away, or be sure that it needs both"
+            for role in roles if role["kind"] != "lead"
+            and (tools_of(role) & ONLINE or any(MCP_TOOL.fullmatch(tool) for tool in tools_of(role)))
+        ]
     if len(roles) > MAX_ROLES:
         warnings.append(f"{len(roles)} roles is a lot. Every extra role costs time and money: can two be one?")
     if not plan.get("first_jobs"):
@@ -171,9 +204,11 @@ def find_warnings(plan: dict) -> list[str]:
         warnings.append("Codex cannot take tools away from one agent: there, only its instructions stop a reviewer from changing the work")
     if "codex" in chosen_tools(plan):
         warnings.append("Codex loads the agents of a project only when the person has marked that project as trusted. Tell them")
-    if all(role.get("tier", "standard") == "high" for role in roles if role["kind"] != "lead"):
+    if size(plan) == "team" and all(role.get("tier", "standard") == "high" for role in roles if role["kind"] != "lead"):
         warnings.append("every role uses the most expensive model: routine work does not need it")
     used = {role.get("reviewed_by") for role in roles}
+    if size(plan) == "pair" and "reviewed_by" not in lead:
+        used.add(next(role["id"] for role in roles if role["kind"] == "reviewer"))
     warnings += [f"{r['id']}: this reviewer reviews nobody" for r in roles if r["kind"] == "reviewer" and r["id"] not in used]
     warnings += [
         f"{role['id']}: make sure that '{tool}' cannot change anything, as a reviewer only reads"
@@ -299,6 +334,9 @@ ACTION_TEXT = {
 }
 
 
+SIZE_TEXT = {"one": "one AI alone", "pair": "one AI and a checker", "team": "a team of {count}, with the lead"}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a team plan and build the team's files.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -322,14 +360,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"\n{len(problems)} to fix. Nothing was written.")
             return 1
         if args.command == "check":
-            print(f"The plan for '{plan['name']}' is good: {len(plan['roles'])} roles.")
+            print(f"The plan for '{plan['name']}' is good: {SIZE_TEXT[size(plan)].format(count=len(plan['roles']))}.")
+            for line in reach(plan):
+                print(f"  {line}.")
             return 0
         for action, name, beside in build(plan, args.into, args.dry_run):
             print(f"{name}: {ACTION_TEXT[action].format(beside=beside)}")
         if args.dry_run:
             print("\nDry run: nothing was written.")
             return 0
-        print("\nDone. Open a new session in the project and start the team:")
+        print(f"\nDone. The page for the person is team/{plan['name']}/START-HERE.md.")
+        print("Open a new session in the project to start:")
         for line in start_lines(plan):
             print(f"  {line}")
         return 0

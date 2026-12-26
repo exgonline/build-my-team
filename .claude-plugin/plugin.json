@@ -1,7 +1,7 @@
 {
   "name": "build-my-team",
-  "description": "Designs and builds a team of AI agents for your own purpose: software, marketing, agriculture or anything else.",
-  "version": "0.1.1",
+  "description": "Finds the smallest set of AI agents that does your work well, builds it, and does the first real job with it. For software, marketing, agriculture or anything else.",
+  "version": "0.2.0",
   "author": { "name": "EXG AI Solutions" },
   "homepage": "https://github.com/exgonline/build-my-team",
   "license": "MIT"
