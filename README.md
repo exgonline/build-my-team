@@ -209,7 +209,7 @@ Use the names your own tool uses. Without `models`, agents use the model of your
 - **What your AI reads goes to the company behind it**, like anything you type. If something must never leave your computer, keep it out of the folder.
 - **Say what is private and what must not change.** Every page the AI works by then says so. Health, money and family matters count as private even if you forget to say it.
 - **The agents get no commands and no internet by default.** The plan shows you who gets them, and why. The AI you talk to can do whatever your AI tool allows, and its page tells it to ask you first.
-- **Your lists are compared with each result**, if you name them, such as a member list in Excel or CSV. The program runs on your computer, sends nothing, and shows what it finds half hidden. It finds copies, not hints: "one family can't pay" and "Mrs Okafor" get past it. The AI has to run it, and it says so when it could not read something. It can't read PDF files or pictures, and in letters and notes it finds only email addresses and long numbers.
+- **Your lists are compared with each result**, if you name them, such as a member list in Excel or CSV. The program runs on your computer, sends nothing, and shows what it finds half hidden. It finds copies, not hints: "one family can't pay" and "Mrs Okafor" get past it. It doesn't compare dates, such as a date of birth. The AI has to run it, and it says so when it could not read something. It can't read PDF files or pictures, and in letters and notes it finds only email addresses and long numbers.
 - **The team's notes are ordinary files.** If you share the folder or put it in Git, the notes go with it.
 - These are instructions to an AI, not locks. Keep a copy of files you can't lose.
 

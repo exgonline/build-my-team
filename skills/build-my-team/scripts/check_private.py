@@ -9,7 +9,7 @@ what it finds is shown half hidden. Exit code: 0 nothing found, 1 something foun
 
 A private file must be a list: a spreadsheet, contacts, or a text with one entry on each line. PDF files and pictures cannot be read.
 It finds copies, not meaning. "Mrs Okafor" passes when the list says "Margaret Okafor", and "one family can't pay" passes too. So
-somebody still reads the text. Python 3.9 or newer, standard library only.
+somebody still reads the text. Dates, such as a date of birth, are not compared either. Python 3.9 or newer, standard library only.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ SAME_KIND = 3  # a column with this many rows for each different entry may hold 
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")
 RUN = re.compile(r"\+?\(?\d+(?:[\s()./-]{1,3}\d+)*")
 GROUP = re.compile(r"\d+")
-DATE_OR_SUM = re.compile(r"\(?(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})(?:\s.*)?|\d+\.\d\d")
+DATE_OR_SUM = re.compile(r"\(?(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})(?:\s.*)?|(?:19|20)\d\d\s?[/-]\s?\d{2}(?:\d\d)?|\d{1,2}[.]\d\d\s?-\s?\d{1,2}[.]\d\d|\d+\.\d\d")
 WORD = re.compile(r"[^\W_]+")
 NO_SPACES = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")  # Japanese and Chinese put no spaces between words
 INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
@@ -78,7 +78,7 @@ POST_CODE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b")
 SPLIT = re.compile(r"[,;|/&()\[\]\n:\t]|\s-+\s|\b(?:and|und|et|y|en)\b")
 # A name that is also an ordinary word is worth a look, and no proof
 ORDINARY = set(
-    "april art august baker banks barber bay bell best bill bird bishop black bond brook brown bush butler cook cooper cross day dean drew earl east faith farmer field "
+    "cash church court english read april art august baker banks barber bay bell best bill bird bishop black bond brook brown bush butler cook cooper cross day dean drew earl east faith farmer field "
     "fields fisher fox frank gardener glass gold grace grant gray green grey hall heather hill holly hope hunt hunter ivy jack jade joy june king knight lake lane law "
     "little long lord marsh mark mason may mercy miller moon moor north olive page park parker penny pool poppy porter potter price prince reed rich rob rock rose ruby "
     "sage sandy sharp shepherd short singer small south spring star stone street summer sunny taylor violet walker ward waters way wells west white will winter wise wood "
@@ -341,13 +341,15 @@ def tables(path: Path) -> list[list[list[str]]]:
     if kind == ".vcf":
         return [contacts(text)]
     lines = [line for line in (without_markup(text) if kind in MARKUP else text).splitlines() if line.strip()]
-    piped = [line.strip().strip("|").split("|") for line in lines if line.count("|") >= 2 and not re.fullmatch(r"[\s|:-]+", line)]
-    if piped:
-        return [piped]
-    short = [line for line in lines if is_entry(rest_of(line)) and not re.search(r"\w[.!?]\s*$", line)]
-    if lines and len(short) >= 0.9 * len(lines):
-        return [[[rest_of(line)] for line in lines]]
-    return []
+    piped = [line for line in lines if line.count("|") >= 2]
+    others = [line for line in lines if line not in set(piped)]
+    lists = [[line.strip().strip("|").split("|") for line in piped if not re.fullmatch(r"[\s|:-]+", line)]] if piped else []
+    short = [line for line in others if is_entry(rest_of(line)) and not re.search(r"\w[.!?]\s*$", line)]
+    if others and (piped or len(short) >= 0.9 * len(others)):
+        # The street comes from the whole line: beside a phone number, its own number would go with the phone's
+        streets = [[match.group()] for line in others for match in WHOLE_STREET.finditer(line)]
+        lists.append([[rest_of(line)] for line in (short if piped else others)] + streets)
+    return lists
 
 
 def is_entry(line: str) -> bool:
@@ -399,11 +401,12 @@ def heading_row(rows: list[list[str]]) -> int:
     """Where the headings stand, or -1. A title may stand above them, in fewer cells."""
     for at, row in enumerate(rows[:TITLE_ROWS]):
         cells = [plain(cell) for cell in row if cell]
-        fits = [bool(HEADINGS.fullmatch(cell)) for cell in cells]
+        fits = [bool(HEADINGS.fullmatch(re.sub(r"\d", "", cell))) for cell in cells]
+        both_names = any(map(FIRST_NAME.fullmatch, cells)) and any(map(LAST_NAME.fullmatch, cells))
         above = max((sum(map(bool, other)) for other in rows[:at]), default=0)
-        if (at and above >= len(cells)) or any(re.search(r"\d|@", cell) for cell in cells):
+        if (at and above >= len(cells)) or any(re.search(r"\d{3}|@", cell) for cell in cells):
             continue
-        if fits[0] or (sum(fits) > 1 and sum(fits) > len(fits) / 2):
+        if both_names or fits[0] or (sum(fits) > 1 and sum(fits) > len(fits) / 2):
             return at
     return -1
 
@@ -414,7 +417,7 @@ def entries(rows: list[list[str]], source: str) -> tuple[list[Entry], list[str],
     at = heading_row(rows)
     head, body = ([plain(cell) for cell in rows[at]], rows[:at] + rows[at + 1:]) if at >= 0 else ([], rows)
     # Somebody may be called Street. What is no heading in that row is still worth a look
-    found = [Entry(cell, source, True) for cell in (rows[at] if head else []) if cell and not HEADINGS.fullmatch(plain(cell))]
+    found = [Entry(cell, source, True) for cell in (rows[at] if head else []) if cell and not HEADINGS.fullmatch(re.sub(r"\d", "", plain(cell)))]
     cells_with_numbers, notes, first, last = [], [], [], []
     for column in range(max(map(len, body), default=0)):
         heading = head[column] if column < len(head) else ""
@@ -429,7 +432,8 @@ def entries(rows: list[list[str]], source: str) -> tuple[list[Entry], list[str],
         first += [column] if FIRST_NAME.fullmatch(heading) else []
         last += [column] if LAST_NAME.fullmatch(heading) else []
         for cell in dict.fromkeys(cells):
-            alone = column in first and len(words(cell)) == 1
+            # Under "Lesson" stands "Piano". One word is a proof only where the heading speaks of names
+            alone = len(words(cell)) == 1 and bool(head) and not re.search(r"\d", cell) and (column in first or not (column in last or re.search(r"names?\W*$", heading, re.I)))
             found += [Entry(text, source, alone or weak) for text, weak in variants(cell, "address" in heading.casefold())]
     for row in body if first and last else []:
         for one, other in ((one, other) for one in first for other in last):

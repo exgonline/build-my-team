@@ -265,6 +265,23 @@ class PrivateDetails(InAProject):
                 self.assertEqual(self.found(listed, okafor, name)[0], 1)
         self.assertEqual(self.found("FN:Ben Lund\nADR:;;12 High Street;Leeds;;LS1 1AA;\n", "at 12 High Street", "c.vcf")[0], 1)
 
+    def test_headings_as_schools_clubs_and_shops_write_them(self):
+        for listed in ("Title,First name,Surname,Address line 1,Address line 2,Phone 1\nMs,Ann,Lee,3 Mill Lane,Leeds,07700 900123\n", "First name,Last name,Email 1,Email 2\nAnn,Lee,,\n",
+                       "Membership no,Forename,Surname,Email,Consent,Medical,Lesson\n12,Ann,Lee,,yes,Asthma,Piano\n"):
+            with self.subTest(listed):
+                self.assertEqual(self.found(listed, "Thanks to Ann Lee")[0], 1)
+                self.assertEqual(self.found(listed, "Medical, Phone 1, Email 1, Consent. Piano on Monday")[0], 0)
+
+    def test_lines_around_a_table_and_streets_after_a_number(self):
+        table = "| Name | Phone |\n|---|---|\n| Ben Lund | 07700 900124 |\n"
+        self.assertEqual(self.found(f"# Committee\n\nChair: Margaret Okafor\n\n{table}", "Margaret Okafor", "a.md")[0], 1)
+        self.assertEqual(self.found(f"Chair: Margaret Okafor\n\n{table}", "Ben Lund", "a.md")[0], 1)
+        for name in ("a.txt", "a.md"):
+            self.assertEqual(self.found("Margaret Okafor 07700 900123 12 High Street, Leeds\n", "at 12 High Street", name)[0], 1)
+
+    def test_years_and_times_are_no_numbers(self):
+        self.assertEqual(self.found("Name,Season,Time\nBen Lund,2026/27,10.30-11.30\n", "In 2026/27 we open 10.30-11.30")[0], 0)
+
     def test_what_stands_inside_marks_is_read_too(self):
         for name, written in {"a.html": '<a href="tel:07700900123">Ring</a>', "b.html": '<img alt="Margaret Okafor">', "c.html": "<!-- Margaret Okafor -->",
                               "a.md": "by <Margaret Okafor>", "b.md": "ages < 5, Margaret Okafor, ages > 5"}.items():
