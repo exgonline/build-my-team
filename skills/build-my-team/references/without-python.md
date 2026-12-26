@@ -54,7 +54,7 @@ flowchart TD
 
 ## Starting, in a new conversation
 
-- any other AI: `Read .agents/skills/<name>/SKILL.md and lead the team`
+- Your AI: `Read .agents/skills/<name>/SKILL.md and follow it`
 
 ## Keeping this right
 
@@ -290,7 +290,7 @@ This page is for <the owner>. The other pages are for the AI, but you may read a
 
 1. Open your AI tool in this project's folder, and begin a new conversation.
 2. Type this:
-   - any other AI: `Read .agents/skills/<name>/SKILL.md and lead the team`
+   - Your AI: `Read .agents/skills/<name>/SKILL.md and follow it`
 3. Say what you want. For example:
 
 - "<the first real job>"

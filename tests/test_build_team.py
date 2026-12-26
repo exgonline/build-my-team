@@ -280,7 +280,7 @@ class OtherTools(unittest.TestCase):
         self.assertIn("team/agriculture-team/roles/", lead)
         self.assertIn("If you cannot start agents", lead)
         self.assertTrue(files["team/agriculture-team/roles/record-keeper.md"].startswith("# Record keeper"))
-        self.assertIn("Read .agents/skills/agriculture-team/SKILL.md and lead the team", files["team/agriculture-team/TEAM.md"])
+        self.assertIn("Read .agents/skills/agriculture-team/SKILL.md and follow it", files["team/agriculture-team/TEAM.md"])
         for name, text in files.items():
             self.assertNotRegex(text, r"(?i)claude|opus|sonnet|haiku|gpt|gemini", name)
 
