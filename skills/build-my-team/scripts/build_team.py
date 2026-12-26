@@ -332,7 +332,9 @@ def build(plan: dict, into: Path, dry_run: bool) -> list[tuple[str, str, str]]:
         if name == page:
             # Last, because it lists everything to remove: also old pages and the .new files beside pages changed by hand
             extra = {*left_over, *(beside for _, _, _, beside, _ in steps if beside), *new_files_beside(root, [*files, *left_over])}
-            files[name] = render_start(tidy(plan), [*files, *sorted(extra - set(files))])
+            changed = {name for action, name, *_ in steps if action == "edited"}
+            changed |= {name for name in left_over if manifest[name] != digest((root / name).read_text(encoding="utf-8", errors="replace"))}
+            files[name] = render_start(tidy(plan), [*files, *sorted(extra - set(files))], tuple(sorted(changed)))
         text = files[name]
         text.encode("utf-8")
         target = safe_target(root, name)
@@ -349,7 +351,9 @@ def build(plan: dict, into: Path, dry_run: bool) -> list[tuple[str, str, str]]:
     built = {
         name: digest(target.read_text(encoding="utf-8")) for action, name, _, _, target in steps if action in ("new", "update", "same")
     }
-    write_whole(manifest_path, json.dumps({**manifest, **built}, indent=2, sort_keys=True) + "\n")
+    # A page that somebody else wrote is remembered too, without a digest, so that it is named when its role goes
+    kept = {name: "" for action, name, *_ in steps if action == "edited" and name not in manifest}
+    write_whole(manifest_path, json.dumps({**manifest, **kept, **built}, indent=2, sort_keys=True) + "\n")
     return results
 
 

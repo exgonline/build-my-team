@@ -121,13 +121,16 @@ class Size(unittest.TestCase):
                 path.write_text(json.dumps(plan), encoding="utf-8")
                 self.assertEqual(build_team.main(["check", str(path)]), 0)
                 self.assertIn(words, shown.getvalue())
+                self.assertIn("The AI you talk to can do what your AI tool lets it do", shown.getvalue())
+                if words != "one AI alone":
+                    self.assertIn("Can run commands on this computer: nobody", shown.getvalue())
 
     def test_one_ai_gets_no_agents_and_never_says_it_was_checked(self):
         files = render_team(alone())
         self.assertFalse([name for name in files if "/agents/" in name])
         self.assertNotIn("You lead this team", files[self.LEAD])
         self.assertNotIn("| Agent |", files[self.LEAD])
-        self.assertIn("nobody else has checked", files[self.LEAD])
+        self.assertIn("**Say what nobody else has checked.**", files[self.LEAD])
         self.assertNotIn("mermaid", files[self.MAP])
 
     def test_in_a_pair_the_lead_does_the_work_and_the_other_one_checks_it(self):
@@ -163,10 +166,11 @@ class Size(unittest.TestCase):
         self.assertIn("You lead this team", lead)
         self.assertNotIn("Have it checked", lead)
         self.assertIn("nobody else has checked", lead)
+        self.assertNotIn("reviewer", render_team({**plan, "ai_tools": ["any"]})[".agents/skills/club-newsletter/SKILL.md"])
 
     def test_a_team_has_its_work_checked_by_somebody_else(self):
         lead = render_team({**example(), "ai_tools": ["any"]})[".agents/skills/agriculture-team/SKILL.md"]
-        for rule in ("Have it checked", "never by the one who made it", "check your own work in the same conversation", "Silence is not a yes", "Must-fix points go back"):
+        for rule in ("Have it checked", "never by the one who made it", "check your own work in the same conversation", "Silence is not a yes", "must be fixed go back", "looks again at everything that changed"):
             self.assertIn(rule, lead)
 
     def test_the_reason_for_the_size_is_asked_for_and_shown(self):
@@ -214,6 +218,8 @@ class PrivateData(unittest.TestCase):
                         self.assertIn("Do not go online.", text)
                     elif name.endswith("/SKILL.md"):
                         self.assertIn("Before you run a command or go online", text)
+                        self.assertIn("wait for a yes", text)
+                        self.assertIn("and for nothing else", text)
             page = "\n".join(text for name, text in render_team({**pair(), "ai_tools": [key]}).items() if "fact-checker" in name)
             self.assertIn("Do not change, make or delete any file. Do not run commands. Do not go online.", page)
 
@@ -224,6 +230,16 @@ class PrivateData(unittest.TestCase):
         self.assertEqual({rule["action"] for rule in rules}, {"edit", "shell", "webfetch", "websearch", "subagent"})
         self.assertEqual(front_matter(render_team({**example("software"), "ai_tools": ["copilot"]})[".github/agents/app-team-back-end.agent.md"])["tools"],
                          ["read", "search", "edit", "execute"])
+
+    def test_a_connected_service_is_the_only_way_online(self):
+        plan = changed(lambda p: p["roles"][2].update(tools=["Read", "mcp__mail__send"]))
+        page = render_team(plan)[".claude/agents/agriculture-team-record-keeper.md"]
+        self.assertIn("Do not go online, except through `mcp__mail__send`.", page)
+        self.assertIn("Do not change, make or delete any file.", page)
+
+    def test_a_helper_gets_no_web_and_no_commands(self):
+        plan = changed(lambda p: p["roles"].append({"id": "sorter", "title": "Sorter", "kind": "helper", "mission": "Sort.", "when": "Use for sorting."}))
+        self.assertEqual(front_matter(render_team(plan)[".claude/agents/agriculture-team-sorter.md"])["tools"], "Read, Grep, Glob, Write, Edit")
 
     def test_a_misspelt_field_gives_a_warning(self):
         plan = {**pair(), "orignals": ["inbox/"]}
@@ -274,9 +290,35 @@ class StartHere(unittest.TestCase):
     def test_it_shows_the_limits_and_how_to_change_it(self):
         plan = pair()
         page = render_team(plan)["team/club-newsletter/START-HERE.md"]
-        for text in (*plan["private"], *plan["originals"], *plan["owner_only"], "not locks", "goes to the company behind it",
+        for text in (*plan["private"], *plan["originals"], *plan["owner_only"], "not locks", "goes to the company behind it", "Health, money and family",
                      "https://github.com/exgonline/build-my-team", "delete the folder `team/club-newsletter/`"):
             self.assertIn(text, page)
+
+    def test_any_other_ai_is_sent_to_the_page_that_works_without_agents(self):
+        for keys in (["claude", "any"], ["any", "claude"], ["any"], ["claude", "opencode", "any"]):
+            with self.subTest(keys):
+                files = render_team({**pair(), "ai_tools": keys})
+                place = files["team/club-newsletter/START-HERE.md"].split("## For the AI")[1].split("`")[1]
+                self.assertEqual(place, ".agents/skills/club-newsletter/SKILL.md")
+                self.assertIn("If you cannot start agents", files[place])
+
+    def test_a_page_of_the_persons_own_is_kept_and_never_simply_listed_for_removal(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            own = ".claude/agents/agriculture-team-season-planner.md"
+            (root / own).parent.mkdir(parents=True)
+            (root / own).write_text("my own", encoding="utf-8")
+            def removal():
+                return (root / "team/agriculture-team/START-HERE.md").read_text(encoding="utf-8").split("These were here before")
+            build_team.build(example(), root, False)
+            self.assertNotIn(f"`{own}`", removal()[0])
+            self.assertIn(f"`{own}`", removal()[1])
+            smaller = changed(lambda p: p.update(roles=[role for role in p["roles"] if role["id"] != "season-planner"]))
+            results = build_team.build(smaller, root, False)
+            self.assertIn(("left over", own, ""), results)
+            self.assertIn(f"`{own}`", removal()[1])
+            self.assertIn(f"`{own}.new`", "".join(removal()))
+            self.assertEqual((root / own).read_text(encoding="utf-8"), "my own")
 
     def test_after_a_change_it_still_names_every_file_to_remove(self):
         with tempfile.TemporaryDirectory() as folder:

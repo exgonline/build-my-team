@@ -9,7 +9,7 @@ compatibility: Works with any AI tool that can read and write files. The scripts
 
 You find the smallest help that does this person's work well, build it, and do one real job with it before you finish. Never hand out a standard team: the examples show the shape, not the answer.
 
-Many people who use this are not technical. Do the technical steps yourself, and don't show them commands, JSON or file lists unless they ask. Speak their language, and write the plan in it too.
+Many people who use this are not technical. Do the technical steps yourself, and don't show them commands, JSON or file lists unless they ask. Speak their language, and write the plan in it too. Say "look things up on the internet" and "run programs", not "tools" and "access".
 
 `<skill>` below is the folder this file is in.
 
@@ -29,7 +29,7 @@ Assume the AI tool you are running in, and say so. Others can be added later.
 
 If the person wants to skip the questions, make sensible choices and say which ones you made. Facts you don't know, such as a date or a country, go into `open_questions`. Never guess them. Put what they do tell you about the work into `facts`, with "from the owner" and the date, so that nobody has to ask again.
 
-When they have answered, open only what the job needs. You will meet private things that nobody mentioned, such as an allergy, a phone number or somebody's illness: treat them as private and name the kind in the plan.
+When they have answered, open only what the job needs. You will meet private things that nobody mentioned, such as an allergy, a phone number or somebody's illness: treat them as private and name the kind in the plan. A vague answer such as "the usual" means the same: say which kinds you will treat as private, and go on.
 
 Only if they have worked in this folder with Claude Code before, offer once to look at their past chats, to see what they really ask for. Can't you tell? Leave it out. Say this in your own words: only messages they typed in this project are read, things that look like passwords and numbers are masked but names and street addresses are not, and what is found becomes part of this conversation. **Read chats only after a clear yes to this offer.** Asking for a team is not a yes. After a yes, follow `<skill>/references/learning-from-chats.md`.
 
@@ -60,7 +60,7 @@ Show the plan before you write anything into the project, in this order and on l
 - what stays private, what never changes, and who may use the internet or run programs on their computer
 - the first job, which is the real one they told you about, and how they will see that it worked
 
-Ask whether to build it, and wait. Change it until they say yes.
+Ask whether to build it, and wait. Change it until they say yes. That yes covers the scripts below and the first job, nothing more.
 
 ## 4. Build it
 
@@ -94,9 +94,9 @@ A team that has never worked is only a promise. Do the job from the plan in this
 
 1. Read the lead's page that you just built, and work by it, also where it says to ask questions first. If you can start agents, note that the new ones are often not found before the next session: start a general agent with the text of the role's page as its instructions, and limit its tools to those of the role if you can.
 2. Work on copies when the job changes files that matter.
-3. Have it checked as the pages say. You can't start agents? Then say that nobody independent has checked it, and give the person one short sentence to type in a new chat that does.
-4. Show the result first, in a form they can use as it is: no Markdown marks in a text for an email. Then ask: "Is this what you wanted? What would you change?"
-5. Put their answer where it belongs: a rule, a role or what "done" means in `team/<name>/team.json` (then check and build again), a fact in FACTS.md, a decision in DECISIONS.md. Write in NOW.md what was done, who checked it, and what comes next.
+3. Have it checked as the pages say. Look yourself through the result and every file in `team/<name>/` for the private things you saw, also hints such as "one family needn't pay", and take them out. You can't start agents? Then say that nobody independent has checked it, and give the person one short sentence to type in a new chat that does.
+4. Is something open that only the person can answer? Put that question first, and ask it again if they only say "great". Then show the result, in a form they can use as it is: no Markdown marks in a text for an email. Ask: "Is this what you wanted? What would you change?"
+5. Put their answer where it belongs in `team/<name>/team.json`: how one role works in its `does` or `done_when`, a thing for everybody in `rules` (then check and build again), a fact in FACTS.md, a decision in DECISIONS.md. Write in NOW.md what was done, who checked it, and what comes next.
 
 Did the checker find nothing that mattered, or did a role have nothing to do? Say so, and offer to take it out.
 
@@ -112,7 +112,11 @@ Tell the person, in a few lines:
 
 ## Changing a team
 
-Read NOW.md and DECISIONS.md first: they show what goes wrong in practice. Then change `team/<name>/team.json`, check it and build again. The script updates files nobody touched, keeps files somebody changed, and never deletes one. Tell the person which old pages are "no longer in the plan": an AI tool can still find those, so offer to delete them, and wait for a yes. Without Python, follow the part "Changing a team" in `without-python.md`. Take a role out as readily as you add one.
+Read NOW.md and DECISIONS.md first: they show what goes wrong in practice. Ask about new material as in part 1, also whether it is private. Choose the size again. Then show what will change, in a few lines, and **wait for a yes**, as for a new team.
+
+Change `team/<name>/team.json`, check it and build again. Do the titles, missions and first jobs still fit? Building never touches FACTS.md, NOW.md and DECISIONS.md, so write new facts, questions and the decision there yourself. Then try the new job, as in part 5, or say that it is untried.
+
+The script updates files nobody touched, keeps files somebody changed, and never deletes one. Tell the person which old pages are "no longer in the plan": an AI tool can still find those, so offer to delete them, and wait for a yes. Without Python, follow the part "Changing a team" in `without-python.md`. Take a role out as readily as you add one.
 
 A team from before version 0.2 has no `why_this_size`, `private` or `originals`: ask, and add them. There, agents that do the work could run commands unless the plan said otherwise. Now they can't: if one needs it, such as a programmer who runs tests, write its `tools` out with `Bash`.
 

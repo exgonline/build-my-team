@@ -13,6 +13,8 @@ Change `team/<name>/team.json` first, then make the same change in every page th
 
 If somebody uses the scripts on this team later, the first build treats every page as changed by hand and puts the new text beside it. Compare the two, and keep one.
 
+## The pages
+
 These pages are for any AI. For a tool with agents of its own, see the last part.
 
 ## A team: one lead, makers and a checker
@@ -48,10 +50,10 @@ flowchart TD
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and say so in your report.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -152,10 +154,10 @@ Every role has a page in `team/<name>/roles/`, such as `<maker>.md` for `<name>-
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and tell <the owner>.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -163,7 +165,7 @@ Keep this out of the finished work, the notes in `team/`, messages, web searches
 
 ## Commands and the internet
 
-Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation.
+Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
 
 ## Each job
 
@@ -171,7 +173,7 @@ Before you run a command or go online for the first time in a conversation, tell
 2. **Brief it.** An agent knows only its own page, TEAM.md, FACTS.md and what you write: the goal, the files, the limits and what done means.
 3. **One maker for each piece of work.** Run jobs side by side only when they touch different things.
 4. **Have it checked** by the reviewer in TEAM.md, never by the one who made it. Give the reviewer the work and the goal, not your opinion of it.
-5. **Must-fix points go back** to the maker, and the same reviewer checks only those again. Do the smaller points if they are quick, or put them in NOW.md. After two rounds without a result, stop and tell <the owner>.
+5. **Points that must be fixed go back** to the maker, with the smaller ones that are quick. The rest goes into NOW.md. The checker looks again at everything that changed. After two rounds without a result, stop and tell <the owner>. Can only <the owner> settle a point? Then put that question first when you show the result.
 6. **Read the result yourself** before you call it done. A report is not proof.
 7. **Write it down:** NOW.md says where things stand, and who checked what with which result. FACTS.md holds what we know. DECISIONS.md says what was decided and why.
 
@@ -179,7 +181,7 @@ Before you run a command or go online for the first time in a conversation, tell
 
 - <one line for each thing only the owner may do>
 
-Prepare these things, then stop and ask <the owner>. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes. A yes covers only what was asked.
+Prepare these things, then hand them to <the owner>, who does or decides them. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes.
 
 ## What you tell <the owner>
 
@@ -215,10 +217,10 @@ Read `team/<name>/TEAM.md` and `team/<name>/FACTS.md` first, then only what your
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and say so in your report.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -268,10 +270,10 @@ Read `team/<name>/TEAM.md` and `team/<name>/FACTS.md` first, then only what your
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and say so in your report.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -344,7 +346,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
-- To remove the <name> team, delete the folder `team/<name>/`, with your notes in it, and these:
+- To remove the <name> team, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`
 
@@ -379,10 +381,10 @@ Everyone on the team reads this first, then `FACTS.md`. The lead also keeps `NOW
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and say so in your report.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -449,10 +451,10 @@ You do this work yourself, in the main conversation, and a separate checker look
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and tell <the owner>.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -460,7 +462,7 @@ Keep this out of the finished work, the notes in `team/`, messages, web searches
 
 ## Commands and the internet
 
-Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation.
+Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
 
 ## Done means
 
@@ -469,8 +471,8 @@ Before you run a command or go online for the first time in a conversation, tell
 ## Each job
 
 1. **Do the work yourself.** Read what it needs first, and keep to what done means.
-2. **Have it checked.** The checker's page says: "Use before <what> is called done." Don't skip it then. Start a separate agent with `team/<name>/roles/<checker>.md` as its instructions. If you cannot start agents, ask <the owner> to open a new chat and type: "Read team/<name>/roles/<checker>.md and do that check on (the file)." Give it the work and the goal, not your opinion of it. Never check your own work and call it independent.
-3. **Fix what must be fixed,** and let the checker look at only those points again. Do the smaller points if they are quick, or put them in NOW.md. After two rounds without a result, stop and tell <the owner>.
+2. **Have it checked.** When: "Use before <what> is called done." Don't skip it then. Start a separate agent with `team/<name>/roles/<checker>.md` as its instructions. If you cannot start agents, ask <the owner> to open a new chat and type: "Read team/<name>/roles/<checker>.md and do that check on (the file)." Give it the work and the goal, not your opinion of it. Never check your own work and call it independent.
+3. **Fix what must be fixed,** and the smaller points that are quick. The rest goes into NOW.md. The checker looks again at everything that changed. After two rounds without a result, stop and tell <the owner>. Can only <the owner> settle a point? Then put that question first when you show the result.
 4. **Read the result once more** before you call it done. A report is not proof.
 5. **Write it down:** NOW.md says where things stand, and who checked what with which result. FACTS.md holds what we know. DECISIONS.md says what was decided and why.
 
@@ -478,7 +480,7 @@ Before you run a command or go online for the first time in a conversation, tell
 
 - <one line for each thing only the owner may do>
 
-Prepare these things, then stop and ask <the owner>. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes. A yes covers only what was asked.
+Prepare these things, then hand them to <the owner>, who does or decides them. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes.
 
 ## What you tell <the owner>
 
@@ -528,7 +530,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
-- To remove the <name> assistant, delete the folder `team/<name>/`, with your notes in it, and these:
+- To remove the <name> assistant, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`
 
@@ -562,10 +564,10 @@ Read this first, then `FACTS.md`. `NOW.md` and `DECISIONS.md` are the working no
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and say so in your report.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -632,10 +634,10 @@ You do this work yourself, in the main conversation. <what the lead does, one to
 
 ## Private
 
-Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless <the owner> said that it may be used for this job.
+Keep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and tell <the owner>.
 
 - <one line for each kind of private material>
-- Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? Use it only there, and tell <the owner>.
+- Anything about a person's health, money or family, also when nobody called it private
 
 ## Originals: read them, never change, move or delete them
 
@@ -643,7 +645,7 @@ Keep this out of the finished work, the notes in `team/`, messages, web searches
 
 ## Commands and the internet
 
-Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation.
+Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
 
 ## Done means
 
@@ -660,7 +662,7 @@ Before you run a command or go online for the first time in a conversation, tell
 
 - <one line for each thing only the owner may do>
 
-Prepare these things, then stop and ask <the owner>. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes. A yes covers only what was asked.
+Prepare these things, then hand them to <the owner>, who does or decides them. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes.
 
 ## What you tell <the owner>
 
@@ -709,7 +711,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
-- To remove the <name> assistant, delete the folder `team/<name>/`, with your notes in it, and these:
+- To remove the <name> assistant, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`
 

@@ -112,16 +112,12 @@ def never_an_ai(owner: str) -> str:
     return f"An AI never does or decides this: ask {owner}"
 
 
-def limits(plan: dict) -> str:
+def limits(plan: dict, tell: str = "say so in your report") -> str:
     """What is private and what may not be changed. Everybody gets this, the lead too."""
-    owner = plan["owner"]
-    always = (
-        f"Anything about a person's health, money or family, also when nobody called it private. Does the job need it, such as a guest's allergy? "
-        f"Use it only there, and tell {owner}."
-    )
+    always = "Anything about a person's health, money or family, also when nobody called it private"
     return (
-        f"## Private\n\nKeep this out of the finished work, the notes in `team/`, messages, web searches and web addresses, unless {owner} said "
-        f"that it may be used for this job.\n\n{bullets([*plan.get('private', []), always])}\n\n"
+        "## Private\n\nKeep this out of the finished work, the notes in `team/`, messages, web searches and web addresses. "
+        f"Does the job itself need a private thing, such as a guest's allergy in the order for the kitchen? Use it only there, and {tell}.\n\n{bullets([*plan.get('private', []), always])}\n\n"
         + section("Originals: read them, never change, move or delete them", plan.get("originals", []))
     )
 
@@ -138,8 +134,11 @@ def reach_text(role: dict) -> str:
         lines.append("Do not change, make or delete any file." + (" Run commands only to test, never to change something." if "Bash" in tools else ""))
     if "Bash" not in tools:
         lines.append("Do not run commands.")
+    if role["kind"] != "reviewer" and not tools & {"Write", "Edit", "NotebookEdit"}:
+        lines.append("Do not change, make or delete any file.")
     if not tools & {"WebSearch", "WebFetch"}:
-        lines.append("Do not go online.")
+        services = ", ".join(f"`{tool}`" for tool in tools_of(role) if tool.startswith("mcp__"))
+        lines.append(f"Do not go online, except through {services}." if services else "Do not go online.")
     return " ".join(lines)
 
 
@@ -176,6 +175,9 @@ def how_to_give_jobs(plan: dict, keys: list[str]) -> str:
         "instructions, and add your brief. If you cannot start agents, do the role's job here by its page, and say that you did. A check "
         f"then needs a fresh pair of eyes: ask {plan['owner']} to open a new conversation with the reviewer's page and the work. Never "
         "check your own work in the same conversation and call it independent."
+    ) if any(role["kind"] == "reviewer" for role in plan["roles"]) else (
+        f"Every role has a page in `{pages}`, such as `{example}` for `{agent_name(plan, first)}`. Start a separate agent with that page as its "
+        "instructions, and add your brief. If you cannot start agents, do the role's job here by its page."
     )
     return other if keys == ["any"] else f"{start}\n\nNo agents with these names? {other}"
 
@@ -186,7 +188,11 @@ def steps(lines: list[str], checked: bool) -> str:
     return "## Each job\n\n" + "\n".join(f"{number}. {line}" for number, line in enumerate([*lines, last], start=1)) + "\n\n"
 
 
-SMALLER_POINTS = "Do the smaller points if they are quick, or put them in NOW.md."
+def after_the_check(owner: str) -> str:
+    return (
+        f"The checker looks again at everything that changed. After two rounds without a result, stop and tell {owner}. "
+        f"Can only {owner} settle a point? Then put that question first when you show the result."
+    )
 
 
 def nobody_checks(owner: str) -> str:
@@ -201,8 +207,7 @@ def steps_for_a_team(plan: dict) -> str:
     checked = any(role["kind"] == "reviewer" for role in plan["roles"])
     check = [
         "**Have it checked** by the reviewer in TEAM.md, never by the one who made it. Give the reviewer the work and the goal, not your opinion of it.",
-        f"**Must-fix points go back** to the maker, and the same reviewer checks only those again. {SMALLER_POINTS} "
-        f"After two rounds without a result, stop and tell {owner}.",
+        f"**Points that must be fixed go back** to the maker, with the smaller ones that are quick. The rest goes into NOW.md. {after_the_check(owner)}",
     ]
     return steps([
         "**Small?** Do it yourself. An agent costs more than a few quick steps." + (" Work that others will rely on is still checked." if checked else ""),
@@ -223,9 +228,9 @@ def steps_for_a_pair(plan: dict, keys: list[str]) -> str:
         how += f" If you cannot start agents, ask {owner} to open a new chat and type: \"Read team/{name}/roles/{checker['id']}.md and do that check on (the file).\""
     return steps([
         "**Do the work yourself.** Read what it needs first, and keep to what done means.",
-        f"**Have it checked.** The checker's page says: \"{when}.\" Don't skip it then. {how} Give it the work and the goal, not your opinion of it. "
+        f"**Have it checked.** When: \"{when}.\" Don't skip it then. {how} Give it the work and the goal, not your opinion of it. "
         "Never check your own work and call it independent.",
-        f"**Fix what must be fixed,** and let the checker look at only those points again. {SMALLER_POINTS} After two rounds without a result, stop and tell {owner}.",
+        f"**Fix what must be fixed,** and the smaller points that are quick. The rest goes into NOW.md. {after_the_check(owner)}",
         "**Read the result once more** before you call it done. A report is not proof.",
     ], True)
 
@@ -265,13 +270,13 @@ def render_lead(plan: dict, lead: dict, keys: list[str]) -> str:
         + section("Belongs to you", lead.get("owns", []))
         + section("What you do yourself", lead.get("does", []))
         + section("Never", lead.get("never", []))
-        + limits(plan)
+        + limits(plan, f"tell {owner}")
         + f"## Commands and the internet\n\nBefore you run a command or go online for the first time in a conversation, tell {owner} what for, and wait for a yes. "
-        "One yes is enough for the same kind of thing in that conversation.\n\n"
+        "One yes is enough for the same kind of thing in that conversation, and for nothing else.\n\n"
         + section("Done means", lead.get("done_when", []))
         + jobs
         + section(never_an_ai(owner), plan["owner_only"])
-        + f"""Prepare these things, then stop and ask {owner}. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes. A yes covers only what was asked.
+        + f"""Prepare these things, then hand them to {owner}, who does or decides them. Ask one clear question, say what you suggest, and go on with work that does not depend on the answer. Silence is not a yes.
 
 ## What you tell {owner}
 
@@ -329,12 +334,19 @@ def render_map(plan: dict) -> str:
 HOME = "https://github.com/exgonline/build-my-team"
 
 
-def render_start(plan: dict, made: list[str]) -> str:
-    """The one page for the person. Everything else is written for the AI."""
+def render_start(plan: dict, made: list[str], look_first: tuple[str, ...] = ()) -> str:
+    """The one page for the person. Everything else is written for the AI.
+
+    look_first: pages that somebody else wrote or changed. The person must look before deleting them."""
     name, owner = plan["name"], plan["owner"]
     title = team_title(plan)
     work = "\n".join(f'- "{job["title"]}"' for job in plan.get("first_jobs", [])) or "- Say what you need, in your own words."
-    agents = "\n".join(f"- `{path}`" for path in made if not path.startswith(f"team/{name}/"))
+    agents = "\n".join(f"- `{path}`" for path in made if not path.startswith(f"team/{name}/") and path not in look_first)
+    others = [f"`{path}`" for path in look_first if not path.startswith(f"team/{name}/")]
+    if others:
+        agents += "\n\nThese were here before, or somebody changed them. Look at them before you delete them:\n\n" + bullets(others)
+    keys = chosen_tools(plan)
+    lead_key = "any" if "any" in keys else keys[0]
     return (
         f"# Start here\n\nThis page is for {owner}. The other pages are for the AI, but you may read them all.\n\n"
         f"{plan['purpose'].strip()}\n\n"
@@ -356,13 +368,13 @@ def render_start(plan: dict, made: list[str]) -> str:
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from {HOME} to change my team in `team/{name}/`. I want ..."
-- To remove {title}, delete the folder `team/{name}/`, with your notes in it, and these:
+- To remove {title}, delete the folder `team/{name}/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 {agents}
 
 ## For the AI
 
-Read `{lead_place(plan, chosen_tools(plan)[0])}` and follow it. That is your page. This one is for {owner}.
+Read `{lead_place(plan, lead_key)}` and follow it. That is your page. This one is for {owner}.
 """
     )
 

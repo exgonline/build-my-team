@@ -50,6 +50,8 @@ Change `team/<name>/team.json` first, then make the same change in every page th
 
 If somebody uses the scripts on this team later, the first build treats every page as changed by hand and puts the new text beside it. Compare the two, and keep one.
 
+## The pages
+
 These pages are for any AI. For a tool with agents of its own, see the last part.
 """
 
