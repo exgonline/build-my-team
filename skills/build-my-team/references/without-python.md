@@ -349,7 +349,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
-- Not sure what to change? Ask it: "How is my team in `team/<name>/` doing?"
+- Not sure what to change? Say: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to tell me how my team in `team/<name>/` is doing."
 - To remove the <name> team, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`
@@ -535,7 +535,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
-- Not sure what to change? Ask it: "How is my team in `team/<name>/` doing?"
+- Not sure what to change? Say: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to tell me how my team in `team/<name>/` is doing."
 - To remove the <name> assistant, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`
@@ -718,7 +718,7 @@ These limits are instructions, not locks. What the AI reads goes to the company 
 ## Change it or stop using it
 
 - To change something, tell your AI: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to change my team in `team/<name>/`. I want ..."
-- Not sure what to change? Ask it: "How is my team in `team/<name>/` doing?"
+- Not sure what to change? Say: "Use the skill build-my-team from https://github.com/exgonline/build-my-team to tell me how my team in `team/<name>/` is doing."
 - To remove the <name> assistant, delete the folder `team/<name>/`, which holds the AI's own notes, and these pages. Your own files stay:
 
 - `.agents/skills/<name>/SKILL.md`

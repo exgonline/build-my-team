@@ -22,7 +22,8 @@ def read(path: Path) -> str:
 def part(text: str, heading: str) -> list[str]:
     """The points under one heading, without the ones that say there is nothing."""
     match = re.search(rf"^## {re.escape(heading)}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    return [line.strip()[2:] for line in match.group(1).splitlines() if re.match(r"\s*[-*] ", line)] if match else []
+    return [line.strip()[2:] for line in match.group(1).splitlines() if re.match(r"\s*[-*] ", line)
+            and not re.match(r"\s*[-*] (?:\[[xX]\] |(?:nothing|none|no|n/a)\b[^:]{0,12}$)", line, re.I)] if match else []
 
 
 def look_at_notes(plan: dict, folder: Path, now: float | None = None) -> list[str]:
@@ -34,10 +35,13 @@ def look_at_notes(plan: dict, folder: Path, now: float | None = None) -> list[st
         lines += [f"NOW.md was last changed {days} days ago: is the team still used?"] if days >= QUIET_DAYS else []
         length = len(notes["NOW.md"].splitlines())
         lines += [f"NOW.md has {length} lines. One page is enough: take finished work out"] if length > LONG_NOTES else []
+    headings = {"FACTS.md": "Still to find out", "NOW.md": "Waiting for"}
+    lines += [f"{name} has no heading \"{heading}\", so this script can't see it: read it yourself" for name, heading in headings.items()
+              if notes[name] and not re.search(rf"^## {heading}", notes[name], re.M)]
     questions = part(notes["FACTS.md"], "Still to find out")
-    lines += [f"{len(questions)} questions are still open in FACTS.md, such as: {questions[0]}"] if questions else []
+    lines += [f"Still open in FACTS.md: {len(questions)}, such as: {questions[0]}"] if questions else []
     waiting = part(notes["NOW.md"], "Waiting for")
-    lines += [f"{len(waiting)} things wait for {plan['owner']}, such as: {waiting[0]}"] if waiting else []
+    lines += [f"Waiting for {plan['owner']}: {len(waiting)}, such as: {waiting[0]}"] if waiting else []
     untouched = [job["title"] for job in plan.get("first_jobs", []) if f"- [ ] **{job['title']}**" in notes["NOW.md"]]
     lines += [f"The first job was never done: {title}" for title in untouched]
     decided = re.sub(r"\A# Decisions\s*(?:Newest first\.[^\n]*)?", "", notes["DECISIONS.md"]).strip()
@@ -49,5 +53,5 @@ def look_at_notes(plan: dict, folder: Path, now: float | None = None) -> list[st
     for role in plan["roles"]:
         names = (role["id"], role["title"], role["id"].replace("-", " "))
         if role["kind"] != "lead" and not any(re.search(rf"(?<!\w){re.escape(name.casefold())}(?!\w)", told) for name in names):
-            lines.append(f"The notes never mention the {role['title']}: was it used?")
+            lines.append(f"The notes never mention the {role['title']}: was it used? Finished work leaves NOW.md, so ask")
     return lines

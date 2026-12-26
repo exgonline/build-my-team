@@ -66,7 +66,8 @@ class PrivateDetails(InAProject):
                 code, shown = self.look("issue.md")
                 self.assertEqual(code, 1, shown)
                 self.assertIn("PRIVATE  issue.md, line", shown)
-                self.assertIn("members/list.csv", shown)
+                self.assertIn("also in members/", shown)
+                self.assertNotIn("list.csv", shown)
 
     def test_what_it_finds_is_not_given_away(self):
         self.write("issue.md", "Margaret Okafor, 07700 900123, m.okafor@example.org, 12 High Street")
@@ -110,9 +111,12 @@ class PrivateDetails(InAProject):
         self.write("ok.md", "Nothing here")
         self.write("members/notes.txt", "This is a long story about somebody who would rather not be named in a newsletter.")
         code, shown = self.look("ok.md")
+        self.assertEqual(code, 2)
+        self.assertIn("nothing to compare", shown)
+        self.write("members/notes.txt", "This is a long story about somebody. Ring first, on 07700 900555, and be kind to them please.")
+        code, shown = self.look("ok.md")
         self.assertEqual(code, 0)
-        self.assertIn("note     members/notes.txt is running text", shown)
-        self.assertIn("no names", shown)
+        self.assertIn("is running text: only its email addresses and long numbers", shown)
 
     def test_word_and_excel_files_and_plain_lists(self):
         excel(self.root / "members/more.xlsx", [["Name", "Kind"], ["Petra Lindqvist", "adult"], ["Olu Adeyemi", "adult"]])
@@ -123,6 +127,126 @@ class PrivateDetails(InAProject):
         self.assertEqual((code, shown.count("PRIVATE  issue.docx")), (1, 2), shown)
         excel(self.root / "out.xlsx", [["Who"], ["Grace Whitlock"]])
         self.assertEqual(self.look("out.xlsx")[0], 1)
+
+    def found(self, listed, written, private="list.csv", public="issue.md"):
+        for old in (self.root / "members").iterdir():
+            old.unlink()
+        (self.root / "members" / private).write_bytes(listed if isinstance(listed, bytes) else listed.encode())
+        (self.root / public).write_bytes(written if isinstance(written, bytes) else written.encode())
+        code, shown = self.look(public)
+        self.assertNotIn("STOPPED", shown)
+        return code, shown
+
+    def test_a_listed_entry_never_passes_in_silence(self):
+        table = "Name,Phone,Address\nMargaret Okafor,07700 900123,\"Flat 2, 12 High Street, Old Town, Leeds, West Yorkshire, LS1 1AA\"\nJosé Núñez,612345,M1 1AE\n"
+        cases = [
+            (table, "ring 07700 900123 9am to 5pm"), (table, "07700 900123 (24 hours)"), (table, "07700 900123 / 0113 496 0000"), (table, "0113 496 0000, 07700 900123"),
+            (table, "07700\u2013900123"), (table, "ring 612345 now"), (table, "at M1 1AE"), (table, "come to 12 High Street"),
+            (table, "at Flat 2, 12 High Street, Old Town, Leeds, West Yorkshire, LS1 1AA"),
+            (table, "_Margaret Okafor_"), (table, "**Margaret** Okafor"), (table, "__Margaret Okafor__"), (table, "Jose Nunez"), (table, "Jose\u0301 Nu\u0301n\u0303ez"),
+            (table, "Mar\u00adgaret Okafor"), (table, "Margaret&nbsp;Okafor"), (table, "Jos&eacute; N&uacute;&ntilde;ez"), (table, "Margaret's friend, Margaret Okafor's dog"),
+            ("Margaret Okafor,adult\nBen Lund,adult\n", "Margaret Okafor"),
+            ("Customer,Sum\n" + "Margaret Okafor,12\n" * 5, "Margaret Okafor"),
+            ("Customer|Town\nMargaret Okafor|Leeds\n", "Margaret Okafor"), ("Customer;Town\nMargaret Okafor;Leeds\n", "Margaret Okafor"),
+            ("First name,Surname\nAnn,Lee\nBo,Ek\n", "Thanks to Ann Lee"), ("First name,Surname\nAnn,Lee\nBo,Ek\n", "Lee, Ann"),
+            ("Who\nMrs Margaret Okafor\n", "Margaret Okafor"), ("Who\nMargaret Anne Okafor\n", "Margaret Okafor"),
+            ("Name\n王小明\n", "谢谢王小明的帮助"), (table.encode("utf-16"), "Margaret Okafor"), (table.encode("utf-16-le"), "Margaret Okafor"),
+        ]
+        for listed, written in cases:
+            with self.subTest(written=written, listed=listed[:40]):
+                code, shown = self.found(listed, written)
+                self.assertEqual(code, 1, shown)
+
+    def test_other_kinds_of_lists(self):
+        for name, listed in {
+            "a.vcf": "BEGIN:VCARD\nFN:Margaret Okafor\nTEL:07700 900123\nEND:VCARD\n", "a.txt": "Margaret Okafor 07700 900123\nBen Lund 07700 900124\n",
+            "b.txt": "1. Margaret Okafor - chair\n2. Ben Lund - secretary\n", "a.md": "| Name | Phone |\n|---|---|\n| Margaret Okafor | 07700 900123 |\n",
+            "a.json": '[{"name": "Margaret Okafor", "phone": "07700 900123"}]',
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(self.found(listed, "Margaret Okafor", name)[0], 1)
+                if "0123" in listed:
+                    self.assertEqual(self.found(listed, "ring 07700 900123", name)[0], 1)
+
+    def test_other_kinds_of_results(self):
+        listed = "Name,Email\nMargaret Okafor,m.okafor@example.org\n"
+        for name, written in {
+            "a.html": "<p><b>Margaret</b> Okafor</p>", "b.html": '<a href="mailto:m.okafor@example.org">Write</a>', "a.json": '{"who": "Margaret \\u004fkafor"}',
+            "a.eml": "Subject: x\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: quoted-printable\n\nMargaret Oka=\nfor\n",
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(self.found(listed, written, public=name)[0], 1)
+
+    def test_a_result_that_cannot_be_read_is_never_all_right(self):
+        attached = "Subject: x\nMIME-Version: 1.0\nContent-Type: multipart/mixed; boundary=b\n\n--b\nContent-Type: text/plain\n\nHello\n--b\nContent-Type: application/pdf\n\nx\n--b--\n"
+        for name, written in {"a.eml": attached, "a.rtf": "{\\rtf1 x}", "a.pdf": "x", "a.txt": b"\0\1\2\0\7"}.items():
+            with self.subTest(name):
+                self.assertEqual(self.found(MEMBERS, written, public=name)[0], 2)
+
+    def test_a_private_file_without_entries_is_never_all_right(self):
+        for name, listed in {"a.csv": "Name,Phone\n", "b.csv": "", "a.pdf": "x", "a.xlsx": "x", "a.ods": "x", "a.docx": "x"}.items():
+            with self.subTest(name):
+                code, shown = self.found(listed, "Hello", name)
+                self.assertEqual(code, 2)
+                self.assertIn("NOT CHECKED", shown)
+        (self.root / "members/a.docx").unlink()
+        self.assertEqual(self.look("issue.md")[0], 2)
+        (self.root / "members").rmdir()
+        self.assertEqual(self.look("issue.md")[0], 2)
+
+    def test_a_column_that_is_left_out_is_named(self):
+        code, shown = self.found(MEMBERS, "An adult")
+        self.assertEqual(code, 0)
+        self.assertIn("column 6 of a list in members/ was left out", shown)
+
+    def test_a_private_file_name_and_a_damaged_file_give_nothing_away(self):
+        for listed in ("Margaret Okafor", "x", b"\0\1"):
+            for name in ("Margaret Okafor.txt", "Margaret Okafor.xlsx", "Margaret Okafor.pdf"):
+                shown = self.found(listed, "Margaret Okafor", name)[1]
+                self.assertNotIn("Margaret", shown)
+
+    def test_strange_text_does_not_stop_it(self):
+        for text in ("+@-.-", "a" * 200_000, "1" * 200_000, "1 " * 50_000, "@" * 50_000, "a@" * 50_000, "<" * 50_000, "\n" * 50_000, "- " * 50_000):
+            with self.subTest(text[:5]):
+                begin = time.time()
+                self.assertEqual(self.found(MEMBERS, text)[0], 0)
+                self.assertLess(time.time() - begin, 5)
+
+    def test_a_first_name_alone_is_worth_a_look_and_no_proof(self):
+        code, shown = self.found("First name,Surname\nMargaret,Okafor\n", "Thanks to Margaret")
+        self.assertEqual(code, 0)
+        self.assertIn("look at  issue.md, line 1: M***", shown)
+
+    def test_a_longer_number_that_only_holds_a_listed_one_is_no_find(self):
+        self.assertEqual(self.found("Name,Phone\nMargaret Okafor,612345\n", "Order 99612345 and 6123456")[0], 0)
+
+    def test_an_open_document_list(self):
+        space = 'xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:x="urn:oasis:names:tc:opendocument:xmlns:text:1.0"'
+        rows = [["Who", "Remark"], ["Margaret Okafor", "She would rather be rung in the evening"]]
+        body = "".join("<t:table-row>" + "".join(f"<t:table-cell><x:p>{cell}</x:p></t:table-cell>" for cell in row) + '<t:table-cell t:number-columns-repeated="1000"/></t:table-row>' for row in rows)
+        for old in (self.root / "members").iterdir():
+            old.unlink()
+        with zipfile.ZipFile(self.root / "members/list.ods", "w") as archive:
+            archive.writestr("content.xml", f"<root {space}><t:table>{body}</t:table></root>")
+        self.write("issue.md", "Margaret Okafor")
+        self.assertEqual(self.look("issue.md")[0], 1)
+
+    def test_two_letters_are_never_shown(self):
+        shown = self.found(MEMBERS, "Margaret Okafor")[1]
+        self.assertIn("M*** O***", shown)
+        self.assertNotRegex(shown, "Ma|Ok")
+
+    def test_word_headers_and_later_sheets_are_read(self):
+        for old in (self.root / "members").iterdir():
+            old.unlink()
+        excel(self.root / "members/list.xlsx", [["Who", "Phone"], ["Someone Else", "0113 496 0000"]])
+        space = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+        with zipfile.ZipFile(self.root / "members/list.xlsx", "a") as archive:
+            archive.writestr("xl/worksheets/sheet2.xml", f'<worksheet {space}><sheetData><row><c r="A1" t="inlineStr"><is><t>Margaret Okafor</t></is></c></row></sheetData></worksheet>')
+        with zipfile.ZipFile(self.root / "issue.docx", "w") as archive:
+            archive.writestr("word/document.xml", "<w:document xmlns:w='x'><w:p>Hello</w:p></w:document>")
+            archive.writestr("word/header1.xml", "<w:hdr xmlns:w='x'><w:p><w:r><w:t>Marg</w:t></w:r><w:r><w:t>aret Okafor</w:t></w:r></w:p></w:hdr>")
+        self.assertEqual(self.look("issue.docx")[0], 1)
 
     def test_the_lead_is_told_and_only_when_there_are_private_files(self):
         lead = (self.root / ".claude/skills/club-newsletter/SKILL.md").read_text(encoding="utf-8")
@@ -156,7 +280,7 @@ class CheckUp(InAProject):
     def test_a_new_team_has_done_nothing_yet(self):
         code, shown = self.check_up()
         self.assertEqual(code, 0)
-        for words in ("The first job was never done", "DECISIONS.md is empty", "never mention the Record keeper", "are still open"):
+        for words in ("The first job was never done", "DECISIONS.md is empty", "never mention the Record keeper", "Still open in FACTS.md: "):
             self.assertIn(words, shown)
 
     def test_a_team_that_works_gives_no_such_signs(self):
@@ -177,7 +301,21 @@ class CheckUp(InAProject):
         shown = self.check_up()[1]
         self.assertIn("last changed 45 days ago", shown)
         self.assertIn("agriculture-team-record-keeper.md was changed by hand", shown)
-        self.assertIn("The plan changed after the last build", shown)
+        self.assertIn("The plan or the skill changed after the last build", shown)
+
+    def test_points_that_say_nothing_or_are_done_do_not_count(self):
+        self.write(f"{self.TEAM}/FACTS.md", "# Facts\n\n## Still to find out\n\n- Nothing yet.\n- None\n- [x] answered\n")
+        self.write(f"{self.TEAM}/NOW.md", "# Now\n\n## Waiting for the farmer\n\n- Nothing yet.\n- Which field?\n")
+        shown = self.check_up()[1]
+        self.assertNotIn("Still open in FACTS.md", shown)
+        self.assertIn("Waiting for the farmer: 1, such as: Which field?", shown)
+
+    def test_long_notes_and_missing_headings_are_named(self):
+        self.write(f"{self.TEAM}/NOW.md", "# Jetzt\n" + "\n- etwas" * 90)
+        (self.root / self.TEAM / "DECISIONS.md").unlink()
+        shown = self.check_up()[1]
+        for words in ("One page is enough", 'NOW.md has no heading "Waiting for"', "DECISIONS.md is not there"):
+            self.assertIn(words, shown)
 
     def test_a_folder_that_is_not_a_team_gives_a_plain_message(self):
         with contextlib.redirect_stdout(io.StringIO()) as shown, contextlib.redirect_stderr(shown):
@@ -226,6 +364,20 @@ class PicturePage(InAProject):
         self.assertNotIn("img", tags.seen)
         self.assertNotIn("b", tags.seen)
         self.assertEqual(tags.seen.count("script"), 1)
+
+    def test_private_things_limits_and_buttons_are_on_the_page(self):
+        plan = changed(lambda p: p.update(private=["Vet & bank letters"]))
+        text = self.page(plan)
+        for words in ("<li>Vet &amp; bank letters</li>", "Health, money and family matters", "not locks", 'role="status"', 'aria-label="Copy: /agriculture-team"',
+                      "to change my team in team/agriculture-team/", "style-src 'unsafe-inline'; script-src 'unsafe-inline'\">"):
+            self.assertIn(words, text)
+
+    def test_files_that_were_there_before_are_listed_apart(self):
+        self.write("AGENTS.md", "mine\n")
+        plan = changed(lambda p: p.update(ai_tools=["claude", "codex"]))
+        text = self.page(plan)
+        if "AGENTS.md" in text:
+            self.assertIn("AGENTS.md", text.split("These were here before")[1])
 
     def test_it_lists_the_same_pages_to_remove_as_the_text_page(self):
         text = self.page(example())

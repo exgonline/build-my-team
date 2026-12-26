@@ -19,7 +19,7 @@ h2{font-size:1.3rem;margin:0 0 .75rem}h3{font-size:1.02rem;margin:0}p{margin:0 0
 .say{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
 .say code{background:var(--card);color:var(--ink);padding:.65rem .9rem;border-radius:10px;flex:1 1 16rem;overflow-wrap:anywhere}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:.65rem 1.1rem;background:var(--mark);color:var(--mark-ink);cursor:pointer}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}small{color:var(--soft)}.start small{color:inherit}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.start button:focus-visible{outline-color:var(--go-ink);outline-offset:2px}small{color:var(--soft)}.start small{color:inherit}
 .people{margin-top:1.75rem;display:grid;gap:1rem;justify-items:center;text-align:center}
 .row{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;width:100%}
 .who{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.15rem;flex:0 1 15.5rem;text-align:left}
@@ -27,12 +27,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}small{color
 .who.checks{border:2px dashed var(--go)}.who small{display:block;margin-top:.5rem}code{font-size:.92em}.link{color:var(--soft);font-size:.95rem}
 .two{display:grid;gap:clamp(1.5rem,4vw,3rem);grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
 details{border-top:1px solid var(--line);padding:1rem 0}summary{font-weight:600;cursor:pointer}details>*:not(summary){margin-top:.75rem}
-@media print{button{display:none}.start{background:none;color:var(--ink);border:2px solid var(--ink)}body{background:#fff}}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media print{details::details-content{content-visibility:visible;display:block}button{display:none}.start{background:none;color:var(--ink);border:2px solid var(--ink)}body{background:#fff}}
 """.strip()
 
 SCRIPT = """
 document.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
-var c=b.parentNode.querySelector('code'),done=function(){b.textContent='Copied'},pick=function(){var r=document.createRange();r.selectNodeContents(c);
+var c=b.parentNode.querySelector('code'),done=function(){b.textContent='Copied';document.getElementById('said').textContent='Copied'},pick=function(){var r=document.createRange();r.selectNodeContents(c);
 var s=getSelection();s.removeAllRanges();s.addRange(r);try{if(document.execCommand('copy'))done();else b.textContent='Now press copy'}catch(e){b.textContent='Now press copy'}};
 if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(c.textContent).then(done,pick);else pick()})});
 """.strip()
@@ -48,7 +49,7 @@ def items(texts: list[str]) -> str:
 
 
 def say(text: str, label: str = "") -> str:
-    return f'{f"<small>{escape(label)}</small>" if label else ""}<div class="say"><code>{escape(text)}</code><button type="button">Copy</button></div>'
+    return f'{f"<small>{escape(label)}</small>" if label else ""}<div class="say"><code>{escape(text)}</code><button type="button" aria-label="Copy: {escape(text)}">Copy</button></div>'
 
 
 def person(plan: dict, role: dict) -> str:
@@ -110,5 +111,5 @@ def render_webpage(plan: dict, made: list[str], look_first: tuple[str, ...] = ()
 <details><summary>Change it</summary><p>Tell your AI, and finish the sentence:</p>{say(f"Use the skill build-my-team from {HOME} to change my team in team/{name}/. I want ...")}
 <p>Not sure what to change? Ask:</p>{say(f"Use the skill build-my-team from {HOME} to tell me how my team in team/{name}/ is doing.")}</details>
 <details><summary>Stop using it</summary><p>Delete the folder <code>team/{name}/</code>, which holds the AI's own notes, and these pages. Your own files stay.</p>{items(mine)}{look}</details></section>
-</main><script>{SCRIPT}</script></body></html>
+<p id="said" role="status" class="unseen"></p></main><script>{SCRIPT}</script></body></html>
 """

@@ -390,7 +390,7 @@ def check_up(folder: Path) -> int:
         return 1
     states = {action: [name for done, name, _ in build(plan, folder.parent.parent, True) if done == action] for action in ACTION_TEXT}
     lines = look_at_notes(plan, folder)
-    lines += [f"The plan changed after the last build, so {name} is out of date" for name in states["new"] + states["update"]]
+    lines += [f"The plan or the skill changed after the last build, so {name} is out of date: build again" for name in states["new"] + states["update"]]
     lines += [f"{name} was changed by hand: does the plan need that change too?" for name in states["edited"]]
     lines += [f"{name} is no longer in the plan, but an AI tool can still find it" for name in states["left over"]]
     lines += [f"In the plan: {warning}" for warning in warnings]

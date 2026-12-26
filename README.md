@@ -26,8 +26,8 @@ That is all. No commands to learn. To have the skill ready in every project, [in
 - **A list of what only you decide**, such as spending, publishing and deleting.
 - **Notes that last** from one conversation to the next: the facts, what is going on now, and what was decided and why.
 - **One page for you**, with a picture of who does what, buttons to copy what to say, and how to remove it all.
-- **A check for private details that doesn't depend on an AI noticing.** A small program compares each result with your lists, such as members or customers, and points at every name, address or number that slipped in.
-- **A check-up.** Ask "How is my team doing?" and hear which role you never use, which question is still open, and the one change worth making.
+- **A check for private details that doesn't depend on an AI noticing.** A small program compares each result with your lists, such as members or customers, and points at exact copies of a name, address or number. It doesn't find hints or "Mrs Okafor", so somebody still reads the text.
+- **A check-up.** Ask "How is my team doing?" and hear which questions are still open, which first job was never done, which role may not be needed, and the one change worth making first.
 
 Everything is plain text in your project. You can read it, change it and share it.
 
@@ -56,11 +56,11 @@ You see something like this, and nothing is built before you say yes:
 
 ## Does it help?
 
-We tried it on three jobs, with and without the skill, and wrote the list of checks before we began.
+We tried it on three jobs, with and without the skill. The list of checks for each round was written before that round began.
 
 - **For one job that you explain well: no.** The AI alone was just as good, and faster. That is why the skill may tell you that you need nothing new.
-- **When you come back later: yes, in one of two jobs.** An editor once said "no phone numbers in print". A month later, in a new conversation, the AI alone printed a member's number both times. With the skill it stayed out both times. In the other job there was no difference.
-- **It costs time.** With the check, a job took about three times as long: a minute or so instead of half a minute.
+- **When you come back later: yes, in one of two jobs.** An editor once said "no phone numbers in print". For the next issue, in a new conversation and without the first instructions, the AI alone printed a member's number both times. With the skill it stayed out both times. In the other job there was no difference.
+- **It costs time.** The next job took about three times as long, because of the check: 1 to 1.5 minutes instead of under half a minute. The first job took longer still, with the setting up.
 
 It was a small test, with two runs for each case and one AI model. [See every job, result and score](trials/README.md).
 
@@ -209,7 +209,7 @@ Use the names your own tool uses. Without `models`, agents use the model of your
 - **What your AI reads goes to the company behind it**, like anything you type. If something must never leave your computer, keep it out of the folder.
 - **Say what is private and what must not change.** Every page the AI works by then says so. Health, money and family matters count as private even if you forget to say it.
 - **The agents get no commands and no internet by default.** The plan shows you who gets them, and why. The AI you talk to can do whatever your AI tool allows, and its page tells it to ask you first.
-- **Your lists are compared with each result**, if you name them, such as a member list in Excel or CSV. The program runs on your computer, sends nothing, and shows what it finds half hidden. It finds copies, not hints: "one family can't pay" gets past it. It can't read PDF files or pictures, and in letters and notes it finds only email addresses and long numbers.
+- **Your lists are compared with each result**, if you name them, such as a member list in Excel or CSV. The program runs on your computer, sends nothing, and shows what it finds half hidden. It finds copies, not hints: "one family can't pay" and "Mrs Okafor" get past it. The AI has to run it, and it says so when it could not read something. It can't read PDF files or pictures, and in letters and notes it finds only email addresses and long numbers.
 - **The team's notes are ordinary files.** If you share the folder or put it in Git, the notes go with it.
 - These are instructions to an AI, not locks. Keep a copy of files you can't lose.
 
@@ -258,7 +258,7 @@ Still stuck? [Open an issue](https://github.com/exgonline/build-my-team/issues).
 ## Good to know
 
 - **The limits are mostly instructions, not locks.** Where a tool allows it, a checker also gets no right to edit. In Codex, and with `any`, the limits are words only. Keep your tool's own permission questions switched on for anything that matters.
-- **More agents cost more.** In one small test, a team of three wrote about four times as much as one AI for the same job, and the result was as good. That is why you get the smallest size that works.
+- **More agents cost more.** In [our trials](trials/README.md), one AI with a checker took about three times as long as one AI alone. That is why you get the smallest size that works.
 - **Agents make mistakes.** Where people, animals, money or the law are at stake, a qualified person decides.
 - **Team files get shared.** Keep passwords and private details out of them.
 
