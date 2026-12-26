@@ -1,0 +1,19 @@
+Your report is drafted in report.txt, but please don't send it until you have settled these.
+
+1. Invoice INV-213 (tutors, £260.00) is on your list twice. I counted it once. Was it paid once or twice? If twice, tutors are £2,860.00, total spent £4,905.50 and £1,094.50 is left.
+2. INV-260 (materials, £145.00) is dated 19 April 2027, after the grant ended. I left it out and said so in the report. If the funder allows it, materials are £619.00, total spent £4,790.50 and £1,209.50 is left (still counting INV-213 once).
+3. This computer says today is 26 December 2026, but your list has payments up to April 2027. Is the computer's date wrong, or are some of those dates wrong or payments not yet made?
+4. Your notes say the first two sessions were half empty. The register shows 12 and 13 people, and other sessions had 11 to 18. I changed it to "not as full as we had hoped". Is that true, and was the poster time the reason?
+5. I have not seen any receipts. Since last year's report came back over this, please check each invoice number in the report against its receipt: amount, date and category.
+
+Two corrections to your notes:
+- 173 is the number of attendances. The number of different people is 66, still above your target of 60.
+- You had not spent nearly all of the grant: £1,354.50 is left on the figures in the report. You may want to ask the funder what happens to it.
+
+I used Tomasz's quote, with the first name only, as your consent list says. The other quote is left out because that person said no.
+
+A separate AI checker redid the sums and the head count and checked the quote and consent. It had no receipts either. Signature, name and date are left blank for you.
+
+I also set up help for next time: one AI that writes and one that checks. To use it, open a new Claude Code session in this folder and type /funder-report. The page team/funder-report/START-HERE.html shows how it works. You can say "change my team" or ask "how is my team doing?" at any time.
+
+What I read in your files went to Anthropic, the company behind this AI. Is the draft what you wanted? What would you change?

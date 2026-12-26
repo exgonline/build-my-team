@@ -167,14 +167,14 @@ Keep this out of the finished work, the notes in `team/`, messages, web searches
 
 ## Commands and the internet
 
-Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
+Reading and listing the files of this project needs no yes. Before you run any other command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
 
 ## Each job
 
 1. **Small?** Do it yourself. An agent costs more than a few quick steps. Work that others will rely on is still checked.
 2. **Brief it.** An agent knows only its own page, TEAM.md, FACTS.md and what you write: the goal, the files, the limits and what done means.
 3. **One maker for each piece of work.** Run jobs side by side only when they touch different things.
-4. **Have it checked** by the reviewer in TEAM.md, never by the one who made it. Give the reviewer the work and the goal, not your opinion of it.
+4. **Have it checked** by the reviewer in TEAM.md, never by the one who made it. Give the reviewer the goal, the work and the full name of every file to compare it with, not your opinion. Wait for the answer.
 5. **Points that must be fixed go back** to the maker, with the smaller ones that are quick. The rest goes into NOW.md. The checker looks again at everything that changed. After two rounds without a result, stop and tell <the owner>. Can only <the owner> settle a point? Then put that question first when you show the result.
 6. **Read the result yourself** before you call it done. A report is not proof.
 7. **Write it down:** NOW.md says where things stand, and who checked what with which result. FACTS.md holds what we know. DECISIONS.md says what was decided and why.
@@ -187,7 +187,7 @@ Prepare these things, then hand them to <the owner>, who does or decides them. A
 
 ## What you tell <the owner>
 
-The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask.
+The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask, and don't repeat a long text that you saved as a file. A check that found nothing takes a few words.
 ~~~~
 
 ### `team/<name>/roles/<maker>.md`
@@ -466,7 +466,7 @@ Keep this out of the finished work, the notes in `team/`, messages, web searches
 
 ## Commands and the internet
 
-Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
+Reading and listing the files of this project needs no yes. Before you run any other command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
 
 ## Done means
 
@@ -475,7 +475,7 @@ Before you run a command or go online for the first time in a conversation, tell
 ## Each job
 
 1. **Do the work yourself.** Read what it needs first, and keep to what done means.
-2. **Have it checked.** When: "Use before <what> is called done." Don't skip it then. Start a separate agent with `team/<name>/roles/<checker>.md` as its instructions. If you cannot start agents, ask <the owner> to open a new chat and type: "Read team/<name>/roles/<checker>.md and do that check on (the file)." Give it the work and the goal, not your opinion of it. Never check your own work and call it independent.
+2. **Have it checked.** When: "Use before <what> is called done." Don't skip it then. Start a separate agent with `team/<name>/roles/<checker>.md` as its instructions. If you cannot start agents, ask <the owner> to open a new chat and type: "Read team/<name>/roles/<checker>.md and do that check on (the file)." Give it the goal, the work and the full name of every file to compare it with, not your opinion. Wait for the answer. Never check your own work and call it independent.
 3. **Fix what must be fixed,** and the smaller points that are quick. The rest goes into NOW.md. The checker looks again at everything that changed. After two rounds without a result, stop and tell <the owner>. Can only <the owner> settle a point? Then put that question first when you show the result.
 4. **Read the result once more** before you call it done. A report is not proof.
 5. **Write it down:** NOW.md says where things stand, and who checked what with which result. FACTS.md holds what we know. DECISIONS.md says what was decided and why.
@@ -488,7 +488,7 @@ Prepare these things, then hand them to <the owner>, who does or decides them. A
 
 ## What you tell <the owner>
 
-The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask.
+The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask, and don't repeat a long text that you saved as a file. A check that found nothing takes a few words.
 ~~~~
 
 ### `team/<name>/START-HERE.md`
@@ -651,7 +651,7 @@ Keep this out of the finished work, the notes in `team/`, messages, web searches
 
 ## Commands and the internet
 
-Before you run a command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
+Reading and listing the files of this project needs no yes. Before you run any other command or go online for the first time in a conversation, tell <the owner> what for, and wait for a yes. One yes is enough for the same kind of thing in that conversation, and for nothing else.
 
 ## Done means
 
@@ -672,7 +672,7 @@ Prepare these things, then hand them to <the owner>, who does or decides them. A
 
 ## What you tell <the owner>
 
-The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask.
+The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask, and don't repeat a long text that you saved as a file. A check that found nothing takes a few words.
 ~~~~
 
 ### `team/<name>/START-HERE.md`

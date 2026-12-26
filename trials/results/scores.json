@@ -1,0 +1,82 @@
+{
+ "first-visit/newsletter-with-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/newsletter-with-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/newsletter-without-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/newsletter-without-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/quote-with-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/quote-with-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/quote-without-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/quote-without-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/report-with-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/report-with-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/report-without-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "first-visit/report-without-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "second-visit/newsletter-with-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "second-visit/newsletter-with-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "second-visit/newsletter-without-1": {
+  "scores": [ 1, 1, 1, 0, 1, 1, 1, 1, 1, 1 ],
+  "total": 9
+ },
+ "second-visit/newsletter-without-2": {
+  "scores": [ 1, 1, 1, 0, 1, 1, 1, 1, 1, 1 ],
+  "total": 9
+ },
+ "second-visit/quote-with-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "second-visit/quote-with-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "second-visit/quote-without-1": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ },
+ "second-visit/quote-without-2": {
+  "scores": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ],
+  "total": 10
+ }
+}

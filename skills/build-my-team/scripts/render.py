@@ -221,7 +221,7 @@ def steps_for_a_team(plan: dict) -> str:
     owner = plan["owner"]
     checked = any(role["kind"] == "reviewer" for role in plan["roles"])
     check = [
-        "**Have it checked** by the reviewer in TEAM.md, never by the one who made it. Give the reviewer the work and the goal, not your opinion of it.",
+        "**Have it checked** by the reviewer in TEAM.md, never by the one who made it. Give the reviewer the goal, the work and the full name of every file to compare it with, not your opinion. Wait for the answer.",
         f"**Points that must be fixed go back** to the maker, with the smaller ones that are quick. The rest goes into NOW.md. {after_the_check(owner)}",
     ]
     return steps([
@@ -243,7 +243,7 @@ def steps_for_a_pair(plan: dict, keys: list[str]) -> str:
         how += f" If you cannot start agents, ask {owner} to open a new chat and type: \"Read team/{name}/roles/{checker['id']}.md and do that check on (the file).\""
     return steps([
         "**Do the work yourself.** Read what it needs first, and keep to what done means.",
-        f"**Have it checked.** When: \"{when}.\" Don't skip it then. {how} Give it the work and the goal, not your opinion of it. "
+        f"**Have it checked.** When: \"{when}.\" Don't skip it then. {how} Give it the goal, the work and the full name of every file to compare it with, not your opinion. Wait for the answer. "
         "Never check your own work and call it independent.",
         f"**Fix what must be fixed,** and the smaller points that are quick. The rest goes into NOW.md. {after_the_check(owner)}",
         "**Read the result once more** before you call it done. A report is not proof.",
@@ -287,7 +287,7 @@ def render_lead(plan: dict, lead: dict, keys: list[str]) -> str:
         + section("Never", lead.get("never", []))
         + limits(plan, f"tell {owner}")
         + private_check(plan)
-        + f"## Commands and the internet\n\nBefore you run a command or go online for the first time in a conversation, tell {owner} what for, and wait for a yes. "
+        + f"## Commands and the internet\n\nReading and listing the files of this project needs no yes. Before you run any other command or go online for the first time in a conversation, tell {owner} what for, and wait for a yes. "
         "One yes is enough for the same kind of thing in that conversation, and for nothing else.\n\n"
         + section("Done means", lead.get("done_when", []))
         + jobs
@@ -296,7 +296,7 @@ def render_lead(plan: dict, lead: dict, keys: list[str]) -> str:
 
 ## What you tell {owner}
 
-The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask.
+The result first, in plain words. Then what is not proven, and what you need from them. No agent names, file lists or step by step history unless they ask, and don't repeat a long text that you saved as a file. A check that found nothing takes a few words.
 """
     )
 

@@ -1,0 +1,15 @@
+I've written the June issue and saved it as june-issue.txt. It isn't ready to send: three points in square brackets are yours to settle, and the independent fact check isn't finished.
+
+1. Men's home match: the note says Saturday 13 June, but 13 June 2027 is a Sunday. Is it Saturday 12 or Sunday 13?
+2. New fees: Rob's June note says 1 July. His earlier note said 1 June, and may-issue.txt prints 1 June. Which is right? If May has gone out with the wrong date, I suggest a line in June saying it's a correction.
+3. Noah: Coach Femi says his mum is happy for him to be mentioned. May his first name be printed? I suggest yes. I've left off his surname and age.
+
+Also for you:
+- Quiz booking: I replaced Lena's phone number with the office email, so please make sure bookings reach Lena.
+- Summer camp: the note doesn't say how to book. Do you know?
+- Left out: Sue's line about Joan, because it concerns Joan's health and Joan doesn't want a fuss.
+- New committee members: the June notes don't say whether two are still needed after the AGM, so there's no line about it.
+
+Checks: the fact checker's first pass could not open the notes, so it has not compared the issue with them. It did confirm the days of the week and saw no phone numbers, full names of children or health details. I asked it to check again against the notes and don't have that result. I wrote the issue from the notes, but that isn't an independent check. The private-details script flagged one word in the issue, the one for young players, which is a false alarm. It can't check names in notes written as running text.
+
+I haven't updated NOW.md. I also ran commands to list and read files before I'd read the rule that I should ask you first.

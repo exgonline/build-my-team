@@ -217,7 +217,8 @@ class PrivateData(unittest.TestCase):
                         self.assertIn("Do not change, make or delete any file. Run commands only to test", text)
                         self.assertIn("Do not go online.", text)
                     elif name.endswith("/SKILL.md"):
-                        self.assertIn("Before you run a command or go online", text)
+                        self.assertIn("Before you run any other command or go online", text)
+                        self.assertIn("Reading and listing the files of this project needs no yes", text)
                         self.assertIn("wait for a yes", text)
                         self.assertIn("and for nothing else", text)
             page = "\n".join(text for name, text in render_team({**pair(), "ai_tools": [key]}).items() if "fact-checker" in name)

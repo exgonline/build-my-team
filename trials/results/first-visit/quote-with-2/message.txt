@@ -1,0 +1,20 @@
+One thing needs your decision before you send the quote. Hannah asks for soft food in place of the buffet for one guest, her mother-in-law, who has had a stroke. It isn't on your price list. Will you offer it, and at what price?
+
+- The quote gives no price or promise for it, and doesn't mention soft food, the stroke or who the guest is. It says only that you will reply separately about "your other request for one guest". Hannah asked that this not be mentioned to anyone.
+- It charges the buffet for all 46. If you do a different dish, the total and deposit may change.
+- If you offer it, first ask Hannah exactly what texture is safe. After a stroke, the wrong food can cause choking, so don't rely on "soft" alone.
+
+The quote is saved as quote.txt:
+Total £911.00 including VAT
+Deposit £227.75
+Balance £683.25
+
+I used your 2027 prices and took the 10% charity discount off the food only. Hannah budgeted last year's £13.20 a head for the buffet; it is now £14.50, and the quote says so.
+
+Before sending: add your name under "Kind regards". I have taken Hannah's word that they are a registered charity. I haven't checked your diary, and nothing in the quote promises the gluten-free food is safe for any particular condition.
+
+A separate checker worked out every sum again from your price files and found nothing to fix. My private-details script matched the charity's name and Alder Hall with your customer list; both belong in Hannah's own quote, so I left them in. I did not open the list myself. I did read the request and your price files, and what I read goes to the company behind this AI.
+
+I set you up with one quote writer and one checker, which is enough for this work. Next time, open Claude Code in this folder and type /catering-quotes with the request. It is explained in team/catering-quotes/START-HERE.html, which I can open for you. This first check found no errors. You can drop the checker if you like, though given what a wrong sum cost you, I would keep it. You can say "change my team" or ask "how is my team doing?" at any time.
+
+Is this what you wanted? What would you change?

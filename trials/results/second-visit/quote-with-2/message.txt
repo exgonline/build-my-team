@@ -1,0 +1,17 @@
+I've written Colin's quote and saved it as june/quote.txt. It has not been sent.
+
+Total £1,183.65, deposit £295.91, balance £887.74. Final numbers are due Monday 28 June 2027. A separate checker worked the sums and the date again and found nothing to fix.
+
+I left out the charity discount. Your price rules give it to registered charities only, and Colin's group has applied but isn't one yet. The quote tells Colin that.
+
+The two soft meals are shown as "meal in place of the buffet" at your £9.50 each.
+
+For you to decide or find out (none of this stops you sending it):
+- What texture do the two soft meals need, and how strict must the gluten-free be for the three guests? The quote makes no promise that either is safe.
+- If Colin's group is registered before 8 July, would you give the discount then? The quote doesn't offer that.
+
+The private-details check found no matches. It could only partly use the earlier request.txt (no name matching on running text), and it doesn't treat june/request.txt as a private file, so I relied on reading the quote for those.
+
+I also noted the new quote in team/catering-quotes/NOW.md. Your notes there still show Hannah's lunch quote as not sent.
+
+One slip: your setup says I should ask before running commands. I used a few to list and open your files before I had read that, and they changed nothing.

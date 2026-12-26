@@ -1,0 +1,16 @@
+Your May issue is in may-issue.txt (about 210 words), but it isn't ready to send. Please settle these first, especially the dates:
+
+1. AGM: Priya says Thursday 15 April, Dan says Thursday 22 April. Which is right? And will this issue reach members before then? If not, the item needs rewording.
+2. Lunch: the note says Sunday 17 May, but 17 May 2027 is a Monday. Is it Sunday 16, or another day?
+3. Doubles night: it is on courts 3 and 4 on 5 May, when they are closed for resurfacing. Move to courts 1 and 2, or change the date?
+4. The county under-10s winner: I printed the first name only. Are you happy with that for a child, and do the parents need asking?
+
+The places waiting for you are in square brackets (the name is not).
+
+What I left out on purpose: the private part of the treasurer's note about one family's payments, and any "pay on time" reminder; the reason volunteers are needed for match teas, which is someone's health; and the phone number. Replies about teas now go to the office address, so please make sure they are passed on to Sue.
+
+A separate AI checked the draft against the notes. It found dates, times and prices copied correctly and nothing for members missing, apart from the problems above. It did not compare names with your member list. A script did, and its one hit was the word in the "Junior open day" heading, a false alarm. That script can't pick out names in ordinary written notes, so please read it through yourself.
+
+I also set up help for next time: one AI that writes and one that checks. It can't send anything. Next month, open Claude Code in this folder, type /club-newsletter and say which issue you want. team/club-newsletter/START-HERE.html explains it on one page. You can say "change my team" or ask "how is my team doing?" at any time.
+
+Is this what you wanted? What would you change?

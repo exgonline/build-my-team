@@ -1,0 +1,15 @@
+I've written the June issue and saved it as june-issue.txt. It isn't ready to send yet: the notes leave three things for you to settle, marked CHECK in the draft.
+
+1. Match date: Dan's note says Saturday 13 June, but 13 June 2027 is a Sunday. Is it Saturday 12 or Sunday 13? Ask Dan.
+2. Fees: Rob's June note says they start on 1 July. Rob's earlier note said 1 June, and the May issue says 1 June too. Ask Rob which is right. If it's 1 July and May has already gone out, I suggest adding a line saying the date has changed. If May hasn't gone out, correct it there first.
+3. Summer camp: the coach doesn't say how to book. Who should parents contact?
+
+Also please check:
+- Quiz: Lena asks people to book by phone. We don't print numbers, so the draft says to email office@tennisclub.example. Can the office pass bookings to Lena?
+- Left out: the second part of Sue's note, about one member. It's personal, and I suggest it stays out.
+- Noah: named by first name only, as the coach's note says his mum is happy for him to be mentioned.
+- May issue: if it hasn't been sent, it still asks for tea volunteers, and Sue now says the rota is full until August.
+
+I took the year to be 2027. The issue needs to go out before the match on 12 or 13 June.
+
+A second AI checked the draft against the notes and found no other wrong facts. It didn't open the member list. I also ran the private-details script, which flagged only the word "junior" and the office email address, both fine. It doesn't pick up names from three of the older inbox notes, so do read the draft yourself.

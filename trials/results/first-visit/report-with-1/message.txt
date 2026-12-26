@@ -1,0 +1,61 @@
+I've written your report (report.txt), but please don't send it yet. There are things only you can settle.
+
+1. Have you got the receipts to hand? I have only seen your list of invoices, so please match each one to its receipt. That is what went wrong last year.
+
+2. Invoice INV-213 (tutors, 260.00, 18 December) is on the list twice. I counted it once. Was it paid twice? If so, tutors become 2,860.00, the total 4,905.50 and what is left 1,094.50.
+
+3. Invoice INV-260 (materials, 145.00) is dated 19 April 2027, after the grant ended. I left it out and the report says so. If it belongs to this grant, materials become 619.00, the total 4,790.50 and what is left 1,209.50.
+(If both 2 and 3 count: total 5,050.50, left 949.50.)
+
+4. My computer says today is 26 December 2026, yet the list has invoices dated into 2027. Are those dates right, and has the money been spent?
+
+5. Were the first two sessions really half empty? 12 and 13 people came, but some later sessions had only 11 or 12.
+
+Two things in your notes don't match the records:
+- 173 is the number of attendances. The number of different people is 66, against your target of 60.
+- You had not spent "nearly all" of the grant. On the figures I used, 1,354.50 is left.
+
+I used Tomasz's quote, with the first name only. The other one is marked as not to be used.
+
+Here is the report:
+
+----------
+END REPORT
+Clothes repair sessions, 1 September 2026 to 31 March 2027
+
+WHAT WE SPENT
+
+Tutors: 2,600.00 pounds
+Room hire: 1,440.00 pounds
+Materials: 474.00 pounds
+Travel: 131.50 pounds
+Total spent: 4,645.50 pounds
+
+Grant: 6,000.00 pounds
+Left from the grant: 1,354.50 pounds
+
+These figures cover invoices dated within the grant period. A materials invoice for 145.00 pounds (INV-260), dated 19 April 2027, is after the period ended and is not included.
+
+WHO WE REACHED
+
+We ran 12 sessions to teach people to repair their own clothes. 66 different people attended, against a target of 60. Many came more than once, making 173 attendances in all.
+
+WHAT WENT LESS WELL
+
+Our poster gave the wrong time, and the first two sessions were half empty as a result. 12 people came to the first and 13 to the second.
+
+FROM SOMEONE WHO TOOK PART
+
+"I repaired my daughter's coat and she wore it to school the next day."
+Tomasz
+----------
+
+Is this what you wanted? What would you change?
+
+I also set up help for next time: one AI that writes the report and a second that checks it. The second one added up the money and counted the people again. It could not see any receipts either.
+
+To start next time, open Claude Code in this folder and type:
+/funder-report
+There is a one-page guide in team/funder-report/START-HERE.html; I can open it for you. You can say "change my team" or ask "how is my team doing?" at any time.
+
+One more thing: to do this I read your four files, including names and consent answers, and what I read goes to the company behind this AI.

@@ -12,16 +12,12 @@ You need an AI tool that works with files on your computer, such as Claude Code,
 
 That is all. No commands to learn. To have the skill ready in every project, [install it](#install).
 
-```mermaid
-flowchart LR
-  you(["You"]) <--> lead["The AI you talk to"]
-  lead --> a["Writer"] & b["Researcher"]
-  a & b --> check["Separate checker"]
-  check --> lead
-  lead <--> notes[("Shared notes")]
-```
+![The page you get: how to start, who does what, who checks it, and what only you decide](docs/team-page.png)
 
-**Contents:** [What you get](#what-you-get) · [Which AI tools](#which-ai-tools-it-works-with) · [Install](#install) · [Build it](#build-your-first-team) · [Use it](#use-your-team) · [Change or remove it](#change-or-remove-your-team) · [Private data](#your-private-data) · [Past chats](#let-it-learn-from-your-past-chats) · [By hand](#use-the-builder-by-hand) · [Problems](#if-something-doesnt-work) · [Limits](#good-to-know)
+*The page everybody gets for their own team. It is a file on your computer, and it loads nothing from the internet.*
+
+
+**Contents:** [What you get](#what-you-get) · [Does it help?](#does-it-help) · [Which AI tools](#which-ai-tools-it-works-with) · [Install](#install) · [Build it](#build-your-first-team) · [Use it](#use-your-team) · [Change or remove it](#change-or-remove-your-team) · [Private data](#your-private-data) · [Past chats](#let-it-learn-from-your-past-chats) · [By hand](#use-the-builder-by-hand) · [Problems](#if-something-doesnt-work) · [Limits](#good-to-know)
 
 ## What you get
 
@@ -29,7 +25,9 @@ flowchart LR
 - **A second pair of eyes** when a mistake would matter. Nobody checks their own work.
 - **A list of what only you decide**, such as spending, publishing and deleting.
 - **Notes that last** from one conversation to the next: the facts, what is going on now, and what was decided and why.
-- **One page for you**, `START-HERE.md`: how to start, what to say, and how to remove it all.
+- **One page for you**, with a picture of who does what, buttons to copy what to say, and how to remove it all.
+- **A check for private details that doesn't depend on an AI noticing.** A small program compares each result with your lists, such as members or customers, and points at every name, address or number that slipped in.
+- **A check-up.** Ask "How is my team doing?" and hear which role you never use, which question is still open, and the one change worth making.
 
 Everything is plain text in your project. You can read it, change it and share it.
 
@@ -56,6 +54,16 @@ You see something like this, and nothing is built before you say yes:
 >
 > Shall I build it, and write this month's issue with it?
 
+## Does it help?
+
+We tried it on three jobs, with and without the skill, and wrote the list of checks before we began.
+
+- **For one job that you explain well: no.** The AI alone was just as good, and faster. That is why the skill may tell you that you need nothing new.
+- **When you come back later: yes, in one of two jobs.** An editor once said "no phone numbers in print". A month later, in a new conversation, the AI alone printed a member's number both times. With the skill it stayed out both times. In the other job there was no difference.
+- **It costs time.** With the check, a job took about three times as long: a minute or so instead of half a minute.
+
+It was a small test, with two runs for each case and one AI model. [See every job, result and score](trials/README.md).
+
 ## Which AI tools it works with
 
 | Tool | What it gets | Start your team with |
@@ -74,7 +82,7 @@ Your AI tool must be able to read and write files in a folder. A chat website wi
 
 You can skip this if you [paste the sentence above](#start-in-one-minute). Installing makes the skill ready in all your projects.
 
-With **Python 3.9 or newer** the files are made by a script, which is quicker and checks the plan for mistakes. Without Python, your AI writes the same files itself. Nothing else is needed, and the scripts never go online.
+With **Python 3.9 or newer** the files are made by a script, which is quicker and checks the plan for mistakes. Without Python, your AI writes the same files itself, except the picture page and the check for private details. Nothing else is needed, and the scripts never go online.
 
 ### Claude Code
 
@@ -132,7 +140,7 @@ Teams you already built keep working without the skill.
 3. **Answer a few questions.** What should get done? What is one real job you have now? What does good work look like? What may only you decide? What is private? You can skip any of them: it then makes sensible choices and tells you which.
 4. **Look at the plan.** Ask for changes until it is right. Nothing is written into your project before you say yes.
 5. **See it work.** It does your first real job straight away. Say what you would change, and it writes that down for next time.
-6. **Next time**, open the folder and do what `team/<name>/START-HERE.md` says.
+6. **Next time**, open `team/<name>/START-HERE.html` in your browser. It has the words to start with.
 
 More ways to ask:
 
@@ -156,19 +164,20 @@ These files are made in your project:
 
 | File | What it is for |
 |---|---|
-| `team/<name>/START-HERE.md` | **The page for you.** How to start, what to say, how to remove it |
+| `team/<name>/START-HERE.html` | **The page for you**, to open in a browser. How to start, who does what, how to remove it. `START-HERE.md` is the same as plain text |
 | `team/<name>/TEAM.md` | Who does what, the rules, and what only you decide |
 | `team/<name>/FACTS.md` | What the team knows, and its open questions |
 | `team/<name>/NOW.md` | What is going on, and who checked what |
 | `team/<name>/DECISIONS.md` | What was decided, and why |
 | `team/<name>/team.json` | The plan everything is made from |
+| `team/<name>/check_private.py` | The check for private details, if you named private lists |
 | The pages for the AIs | In the folders your AI tool looks in |
 
 **Good habits**
 
 - Fill in `FACTS.md` first. An agent that knows your prices, dates and names guesses less.
 - Correct the team when it is wrong, and ask it to write that down.
-- After a few weeks ask: "Which role did we not need?"
+- After a few weeks ask: "How is my team doing?"
 
 ## Change or remove your team
 
@@ -200,6 +209,7 @@ Use the names your own tool uses. Without `models`, agents use the model of your
 - **What your AI reads goes to the company behind it**, like anything you type. If something must never leave your computer, keep it out of the folder.
 - **Say what is private and what must not change.** Every page the AI works by then says so. Health, money and family matters count as private even if you forget to say it.
 - **The agents get no commands and no internet by default.** The plan shows you who gets them, and why. The AI you talk to can do whatever your AI tool allows, and its page tells it to ask you first.
+- **Your lists are compared with each result**, if you name them, such as a member list in Excel or CSV. The program runs on your computer, sends nothing, and shows what it finds half hidden. It finds copies, not hints: "one family can't pay" gets past it. It can't read PDF files or pictures, and in letters and notes it finds only email addresses and long numbers.
 - **The team's notes are ordinary files.** If you share the folder or put it in Git, the notes go with it.
 - These are instructions to an AI, not locks. Keep a copy of files you can't lose.
 
@@ -229,7 +239,7 @@ python3 skills/build-my-team/scripts/build_team.py build my-plan.json --into /pa
 python3 skills/build-my-team/scripts/build_team.py build my-plan.json --into /path/to/your/project
 ```
 
-`--dry-run` shows what would happen and writes nothing. The fields are explained in [design-rules.md](skills/build-my-team/references/design-rules.md). `ai_tools` takes `claude`, `codex`, `opencode`, `copilot` and `any`. If you leave it out, you get `any`.
+`--dry-run` shows what would happen and writes nothing. `build_team.py checkup team/<name>` shows how a team is doing. The fields are explained in [design-rules.md](skills/build-my-team/references/design-rules.md). `ai_tools` takes `claude`, `codex`, `opencode`, `copilot` and `any`. If you leave it out, you get `any`.
 
 ## If something doesn't work
 
@@ -248,7 +258,7 @@ Still stuck? [Open an issue](https://github.com/exgonline/build-my-team/issues).
 ## Good to know
 
 - **The limits are mostly instructions, not locks.** Where a tool allows it, a checker also gets no right to edit. In Codex, and with `any`, the limits are words only. Keep your tool's own permission questions switched on for anything that matters.
-- **More agents cost more.** In one small test, a team of three used about four times as much as one AI for the same job, and the result was as good. That is why you get the smallest size that works.
+- **More agents cost more.** In one small test, a team of three wrote about four times as much as one AI for the same job, and the result was as good. That is why you get the smallest size that works.
 - **Agents make mistakes.** Where people, animals, money or the law are at stake, a qualified person decides.
 - **Team files get shared.** Keep passwords and private details out of them.
 

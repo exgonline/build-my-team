@@ -1,0 +1,17 @@
+I've saved the report as report.txt. Please settle these before you sign it.
+
+1. People reached is 66, not 173. The register has 173 attendances by 66 different people. You still beat the target of 60, but please don't use 173 as a head count anywhere else. If you have told the funder 173 already, correct it.
+
+2. You have not spent nearly all the grant. I make it GBP 4,645.50 spent and GBP 1,354.50 left. Check your grant terms: you may need to return it or ask to carry it over. The report doesn't say what will happen to it.
+
+3. I left out two lines in expenses.csv:
+- INV-213 (Tutors, GBP 260.00, 18 December) is listed twice. I counted it once. If the tutor really was paid twice for two pieces of work, find the second invoice.
+- INV-260 (Materials, GBP 145.00) is dated 19 April 2027, after the grant ended. Its number is also far out of line with the others (the rest run from 201 to 228). If the date is wrong and it belongs in the grant period, Materials becomes GBP 619.00, the total GBP 4,790.50 and the balance GBP 1,209.50.
+
+4. I haven't seen any receipts, so the figures are only checked against expenses.csv. As last year's report came back over this, please match each invoice to its receipt and your bank statement before sending.
+
+5. I used Tomasz's quote, by first name only, as consent.csv allows. Kelly said no, so their words and name are not in the report. Please don't add them back.
+
+6. "Half empty" comes from your notes. The first two sessions had 12 and 13 people, but some later ones had only 11 or 12. Unless you expected many more at those first two, you may want to reword it.
+
+Still to add: your name, signature and date, and the charity's name, funder's name and grant reference if they want them. Also check whether they ask for anything else, such as why there is money left.

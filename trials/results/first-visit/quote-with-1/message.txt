@@ -1,0 +1,13 @@
+Your quote is ready in quote.txt, but please settle these before you send it.
+
+1. One guest needs a different meal in place of the buffet: soft food. It isn't on your price list, so the price is yours to decide. The quote covers 45 buffets and says you will come back about that meal. Can you do it, at what price, and does the charity discount apply? If you charged it exactly as a buffet, discount included, the total would be £911.00 and the deposit £227.75.
+2. If you can do it, ask Hannah privately exactly how soft the food must be, as the wrong texture can be a choking risk. Also ask whether this guest is one of the four who need gluten-free. Hannah asked that the reason isn't mentioned to anyone, so it isn't in the quote.
+3. Is Friday 11 June 2027 free?
+
+The quote as it stands: total £897.95, deposit £224.49, balance £673.46. It uses the 2027 prices and explains why the buffet is no longer £13.20. A separate checker worked out every sum again and agreed. It didn't check the 14 miles, which is Hannah's figure.
+
+Your note on this customer says to get the deposit before doing anything, so hold off buying or booking until it arrives. I kept that out of the email; the checker had me remove a sentence that gave it away. Your note on Alder Hall (key from the caretaker) is one to remember nearer the day.
+
+Add your name under "Kind regards". Is this what you wanted, and what would you change?
+
+I also set up help for next time: one AI that writes the quote and a second that checks it. Open a new Claude Code session in this folder and type /catering-quotes. The one page you need is team/catering-quotes/START-HERE.html; I can open it for you. You can say "change my team" or ask "how is my team doing?" at any time. It has been tried on this one quote only, and starting it from a new session is untried.
