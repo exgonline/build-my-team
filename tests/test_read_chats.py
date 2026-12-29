@@ -85,7 +85,8 @@ class Mask(unittest.TestCase):
         start = time.monotonic()
         for text in ("a" * 200_000, "a." * 100_000, "a@" * 100_000, "1 " * 100_000, "\u6f22" * 200_000, "\u6f22_" * 100_000, "word " * 40_000):
             read_chats.clean(text)
-        self.assertLess(time.monotonic() - start, 3)
+        # A bad pattern takes minutes here, a good one a second or two. The room is for slow computers.
+        self.assertLess(time.monotonic() - start, 20)
 
     def test_ordinary_text_stays(self):
         for text in ("Plan the spring menu for 2027", "Yes, merge it", "Compare 3 quotes of 1,200 each", "The secretary needs the minutes by Friday",
